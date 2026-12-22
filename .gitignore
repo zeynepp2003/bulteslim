@@ -31,3 +31,25 @@ build/
 
 ### VS Code ###
 .vscode/
+### Environment Variables ###
+.env
+.env.*
+!.env.example
+
+### macOS ###
+.DS_Store
+
+### Logs ###
+*.log
+logs/
+
+### Python AI Test Agent ###
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+### Test Reports ###
+selenium-screenshots/
+test-reports/
