@@ -59,8 +59,8 @@ aşağıdaki işlemler gerçekleştirilecektir.
 ### 3.1. Git
 
 Kaynak kod değişikliklerinin takip edilmesi,
-sürümlendirilmesi ve geliştirme dallarının
-yönetilmesi amacıyla kullanılacaktır.
+sürümlendirilmesi ve geliştirme geçmişinin
+korunması amacıyla kullanılacaktır.
 
 ### 3.2. GitHub
 
@@ -71,10 +71,12 @@ GitHub üzerinden aşağıdaki işlemler yürütülecektir.
 
 - Repository yönetimi
 - Commit geçmişinin takibi
-- Branch yönetimi
-- Pull request işlemleri
+- Kaynak kodun sürümlendirilmesi
 - Kod değişikliklerinin incelenmesi
+- Proje dokümantasyonunun saklanması
+- Prompt belgelerinin saklanması
 - CI/CD sonuçlarının görüntülenmesi
+- Test raporlarının incelenmesi
 
 ### 3.3. GitHub Actions
 
@@ -145,69 +147,29 @@ https://github.com/zeynepp2003/bulteslim
 
 Ana geliştirme dalı main olarak belirlenmiştir.
 
-### 4.2. Branch Stratejisi
+### 4.2. Geliştirme Stratejisi
 
-Proje geliştirme sürecinde özellik bazlı geliştirme
-dalları kullanılacaktır.
+Proje bireysel olarak geliştirildiği için
+geliştirme çalışmaları doğrudan main dalı
+üzerinden yürütülecektir.
 
-#### main
+Yeni özellikler, hata düzeltmeleri, testler,
+dokümantasyon ve CI/CD yapılandırmaları
+anlamlı commit mesajlarıyla sürümlendirilecektir.
 
-Kararlı ve doğrulanmış proje sürümlerinin
-bulunduğu ana daldır.
+Kod gönderilmeden önce ilgili yerel testlerin
+çalıştırılması hedeflenmektedir.
 
-Otomatik dağıtım işlemleri bu dal üzerinden
-gerçekleştirilecektir.
+GitHub deposuna yapılan kod gönderimlerinde
+GitHub Actions üzerinden otomatik doğrulama
+süreci başlatılacaktır.
 
-#### feature
+Zorunlu test aşamalarının tamamı başarılı
+olmadan dağıtım gerçekleştirilmeyecektir.
 
-Yeni özelliklerin geliştirilmesi amacıyla
-kullanılacaktır.
-
-Örnek branch isimleri aşağıda verilmiştir.
-
-- feature/project-setup
-- feature/authentication
-- feature/user-management
-- feature/item-management
-- feature/search-filter
-- feature/claim-management
-- feature/delivery-management
-- feature/audit-logs
-- feature/web-interface
-- feature/ai-test-agent
-
-#### fix
-
-Tespit edilen yazılım hatalarının giderilmesi
-amacıyla kullanılacaktır.
-
-Örnek branch isimleri aşağıda verilmiştir.
-
-- fix/duplicate-claim
-- fix/item-validation
-- fix/delivery-status
-
-#### test
-
-Yeni testlerin geliştirilmesi ve mevcut testlerin
-iyileştirilmesi amacıyla kullanılacaktır.
-
-Örnek branch isimleri aşağıda verilmiştir.
-
-- test/unit-tests
-- test/integration-tests
-- test/selenium-tests
-- test/concurrency-tests
-
-#### docs
-
-Proje dokümantasyonunun hazırlanması ve
-güncellenmesi amacıyla kullanılacaktır.
-
-#### ci
-
-CI/CD yapılandırmalarının oluşturulması ve
-güncellenmesi amacıyla kullanılacaktır.
+Başarısız bir test sonucunda ilgili hata
+giderilecek ve yeni bir commit gönderilerek
+pipeline yeniden çalıştırılacaktır.
 
 ### 4.3. Commit Mesajı Standardı
 
@@ -251,21 +213,27 @@ CI/CD yapılandırma değişikliklerini ifade eder.
 Diğer bakım ve yapılandırma işlemlerini
 ifade eder.
 
-### 4.4. Pull Request Süreci
+### 4.4. Kod Geliştirme ve Gönderim Süreci
 
 Yeni bir özellik geliştirildiğinde aşağıdaki
 adımlar uygulanacaktır.
 
-1. Güncel main dalından geliştirme dalı oluşturulur.
-2. İlgili özellik geliştirilir.
-3. Özelliğe ait testler hazırlanır.
-4. Yerel testler çalıştırılır.
-5. Değişiklikler commit edilir.
-6. Geliştirme dalı GitHub'a gönderilir.
-7. Pull request oluşturulur.
-8. Otomatik doğrulama aşamaları çalıştırılır.
-9. Test sonuçları ve kod değişiklikleri incelenir.
-10. Başarılı değişiklikler main dalına birleştirilir.
+1. İlgili gereksinimler incelenir.
+2. Geliştirme promptu hazırlanır.
+3. İlgili özellik geliştirilir.
+4. Özelliğe ait testler hazırlanır.
+5. Yerel testler çalıştırılır.
+6. Kod değişiklikleri kontrol edilir.
+7. Değişiklikler commit edilir.
+8. Main dalına push işlemi gerçekleştirilir.
+9. GitHub Actions otomatik olarak başlatılır.
+10. Test sonuçları ve raporlar incelenir.
+11. Başarılı sürüm otomatik olarak dağıtılır.
+12. Dağıtım sonrası sağlık kontrolü gerçekleştirilir.
+
+Başarısızlık durumunda hata analiz edilerek
+gerekli düzeltmeler yapılır ve süreç yeniden
+başlatılır.
 
 ## 5. CI/CD Pipeline Mimarisi
 
@@ -293,17 +261,19 @@ durumunda sonraki dağıtım aşamaları
 
 ```mermaid
 flowchart TD
-    A[Code Commit ve Push] --> B[Build]
+    A[Main dalına Push] --> B[Build]
     B --> C[Unit Test]
     C --> D[Integration Test]
     D --> E[E2E Test]
     E --> F[AI Agent Test]
-    F --> G{Ana dal gönderimi mi?}
+    F --> G{Main dalına otomatik gönderim mi?}
     G -->|Evet| H[Package]
     G -->|Hayır| I[Doğrulama tamamlandı]
     H --> J[Deploy]
     J --> K[Deployment Verification]
     K --> L[Dağıtım başarılı]
+
+    M[Manuel Tetikleme] --> B
 
     B -->|Hata| X[Pipeline başarısız]
     C -->|Hata| X
@@ -323,38 +293,48 @@ flowchart TD
 
 ## 6. Pipeline Tetikleme Koşulları
 
-### 6.1. Push İşlemleri
+### 6.1. Otomatik Tetikleme
 
-Ana dala yapılan kod gönderimlerinde CI/CD
-pipeline otomatik olarak başlatılacaktır.
+Main dalına yapılan her kod gönderiminde GitHub
+Actions üzerinden CI/CD pipeline otomatik olarak
+başlatılacaktır.
 
-Tüm zorunlu aşamaların başarılı olması halinde
-otomatik dağıtım işlemi gerçekleştirilecektir.
+Aşağıdaki işlemler sırasıyla gerçekleştirilecektir.
 
-### 6.2. Pull Request İşlemleri
+1. Build
+2. Unit Test
+3. Integration Test
+4. E2E Test
+5. AI Agent Test
+6. Package
+7. Deploy
+8. Deployment Verification
 
-Ana dala yönelik pull request oluşturulduğunda
-veya güncellendiğinde doğrulama aşamaları
-çalıştırılacaktır.
+Zorunlu aşamalardan herhangi birinin başarısız
+olması durumunda sonraki aşamalar durdurulacaktır.
 
-Pull request aşamasında üretim ortamına dağıtım
-gerçekleştirilmeyecektir.
+Başarılı ve başarısız test sonuçları raporlanacaktır.
 
-Gizli API anahtarlarına erişim gerektiren işlemler
-yalnızca güvenilir çalışma ortamlarında
-gerçekleştirilecektir.
-
-### 6.3. Manuel Tetikleme
+### 6.2. Manuel Tetikleme
 
 Geliştirme ve doğrulama amacıyla GitHub Actions
 üzerinden workflow_dispatch kullanılarak manuel
 çalıştırma desteklenecektir.
 
-Manuel çalıştırmalar test ve doğrulama amacıyla
-kullanılacaktır.
+Manuel çalıştırmalarda build ve test aşamaları
+gerçekleştirilecektir.
 
-Üretim dağıtımı için belirlenen ana dal ve başarılı
-test koşulları korunacaktır.
+Manuel test çalıştırmaları sonucunda üretim
+ortamına otomatik dağıtım yapılmayacaktır.
+
+### 6.3. Güvenlik Kontrolleri
+
+Gizli API anahtarları ve hassas yapılandırma
+değerleri GitHub Actions Secrets üzerinden
+yönetilecektir.
+
+Gizli bilgi gerektiren işlemler yalnızca güvenilir
+çalışma ortamlarında yürütülecektir.
 
 ## 7. Aşama 1 – Code Commit
 
@@ -1361,15 +1341,19 @@ Beklenen sonuç:
 - İlgili hata raporu oluşturulmalıdır.
 - Rollback gereksinimi değerlendirilmelidir.
 
-### CI-007 – Pull Request Dağıtım Kontrolü
+### CI-007 – Manuel Tetikleme Dağıtım Kontrolü
 
-Ana dala yönelik bir pull request oluşturulur.
+GitHub Actions üzerinden pipeline manuel olarak
+çalıştırılır.
 
-Beklenen sonuç:
+Beklenen sonuçlar
 
-- Otomatik doğrulama aşamaları çalışmalıdır.
+- Pipeline başarıyla başlatılmalıdır.
+- Build işlemi gerçekleştirilmelidir.
+- Zorunlu test aşamaları çalıştırılmalıdır.
+- Test sonuçları raporlanmalıdır.
 - Başarılı testlere rağmen üretim ortamına
-  dağıtım gerçekleştirilmemelidir.
+  otomatik dağıtım gerçekleştirilmemelidir.
 
 ### CI-008 – Test Hatasının Giderilmesi
 

@@ -1091,7 +1091,7 @@ saklanacaktır.
 
 Pipeline aşağıdaki aşamalardan oluşacaktır.
 
-1. GitHub Push veya Pull Request
+1. GitHub main dalına Push
 2. Kaynak kodun alınması
 3. Geliştirme ortamının hazırlanması
 4. Build
@@ -1112,9 +1112,11 @@ gerçekleştirilmeyecektir.
 Test raporlarının ve hata kanıtlarının başarısızlık
 durumunda da saklanması sağlanacaktır.
 
-Pull request işlemlerinde doğrulama aşamaları
-çalıştırılacak, dağıtım işlemi yalnızca ana dala
-yapılan uygun gönderimler sonrasında gerçekleştirilecektir.
+Main dalına yapılan her kod gönderiminde otomatik
+doğrulama aşamaları çalıştırılacaktır.
+
+Tüm zorunlu kontrollerin başarılı olması durumunda
+uygulama otomatik olarak dağıtılacaktır.
 
 Gizli bilgi gerektiren işlemler yalnızca güvenilir
 çalışma ortamlarında yürütülecektir.
@@ -1282,19 +1284,19 @@ Projenin tanıtımı, kullanılan teknolojiler, kurulum,
 Kaynak kod yönetimi Git ve GitHub üzerinden
 gerçekleştirilecektir.
 
-Ana geliştirme süreçlerinde aşağıdaki dal yapısı
-kullanılacaktır.
+Proje bireysel olarak geliştirileceği için çalışmalar
+doğrudan main dalı üzerinden yürütülecektir.
 
-- main
-- feature/*
-- fix/*
-- docs/*
+Her geliştirme aşamasında ilgili özellikler
+geliştirilecek, testler gerçekleştirilecek ve
+değişiklikler Git üzerinden sürümlendirilecektir.
 
-Yeni özellikler uygun geliştirme dallarında
-hazırlanacaktır.
+GitHub deposuna yapılan kod gönderimleri otomatik
+CI/CD sürecini tetikleyecektir.
 
-Tamamlanan özellikler test edildikten sonra
-pull request üzerinden ana dala birleştirilecektir.
+Geliştirme sürecinde kullanılan yapay zekâ promptları
+prompts klasörü içerisinde saklanacak ve kaynak
+kodla birlikte sürümlendirilecektir.
 
 Commit mesajlarında yapılan değişikliğin amacını
 belirten standart ifadeler kullanılacaktır.
@@ -1307,7 +1309,7 @@ belirten standart ifadeler kullanılacaktır.
 - build
 - ci
 - chore
-
+- style
 Her commit belirli bir geliştirme amacını temsil
 edecek şekilde oluşturulacaktır.
 

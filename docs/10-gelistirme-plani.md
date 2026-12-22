@@ -565,13 +565,16 @@ değerlendirilecektir.
 
 ## 16. Git ve Sürüm Kontrol Yaklaşımı
 
-Geliştirme süreci boyunca Git ve GitHub
-kullanılacaktır.
+BulTeslim uygulamasının geliştirme sürecinde Git
+ve GitHub kullanılacaktır.
 
-Her geliştirme adımı, tamamlanan işlevi açıklayan
-anlamlı commit mesajlarıyla sürümlendirilecektir.
+Proje bireysel olarak geliştirildiği için geliştirme
+çalışmaları doğrudan main dalı üzerinden yürütülecektir.
 
-### Commit Türleri
+Her geliştirme aşaması anlamlı commit mesajlarıyla
+sürümlendirilecektir.
+
+### 16.1. Commit Türleri
 
 - feat – Yeni özellik geliştirilmesi
 - fix – Hata giderilmesi
@@ -583,32 +586,44 @@ anlamlı commit mesajlarıyla sürümlendirilecektir.
 - chore – Yardımcı proje işlemleri
 - style – Kod biçimlendirme işlemleri
 
-### Dal Yönetimi
+### 16.2. Geliştirme Süreci
 
-Ana dal olarak main kullanılacaktır.
+Her geliştirme aşamasında aşağıdaki adımlar
+uygulanacaktır.
 
-Yeni özellikler ve hata düzeltmeleri ayrı
-geliştirme dallarında gerçekleştirilecektir.
+1. İlgili gereksinimlerin incelenmesi
+2. Geliştirme promptunun hazırlanması
+3. Kaynak kodun oluşturulması
+4. İlgili testlerin geliştirilmesi
+5. Yerel testlerin çalıştırılması
+6. Değişikliklerin kontrol edilmesi
+7. Commit oluşturulması
+8. GitHub deposuna gönderilmesi
+9. CI/CD sonuçlarının incelenmesi
 
-Örnek dal isimleri aşağıda verilmiştir.
+### 16.3. Sürekli Entegrasyon
 
-- feature/project-setup
-- feature/authentication
-- feature/user-management
-- feature/item-management
-- feature/search-filter
-- feature/claim-management
-- feature/delivery-management
-- feature/audit-management
-- feature/web-interface
-- feature/test-automation
-- feature/ai-test-agent
-- feature/ci-cd
-- feature/deployment
+Main dalına yapılan kod gönderimlerinde GitHub
+Actions üzerinden CI/CD süreci otomatik olarak
+başlatılacaktır.
 
-Geliştirme dalları gerekli kontrollerin ardından
-Pull Request üzerinden ana dala birleştirilecektir.
+Zorunlu test aşamalarından herhangi birinin
+başarısız olması durumunda dağıtım işlemi
+gerçekleştirilmeyecektir.
 
+### 16.4. Prompt Dokümantasyonu
+
+Geliştirme sürecinde kullanılan yapay zekâ
+promptları prompts klasörü içerisinde tutulacaktır.
+
+Her prompt benzersiz bir kod ile tanımlanacaktır.
+
+Promptlar ilgili geliştirme aşamasının amacını,
+teknik gereksinimlerini, uygulanacak kuralları ve
+beklenen çıktıları içerecektir.
+
+Prompt belgeleri kaynak kodla birlikte Git üzerinden
+sürümlendirilecektir.
 ## 17. Risk Yönetimi
 
 ### 17.1. Yapay Zekâ Servislerinin Kullanılamaması

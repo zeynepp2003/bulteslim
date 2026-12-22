@@ -973,7 +973,7 @@ gerçekleştirilecektir.
 - Veritabanı şemasının değiştirilmesi
 - Bağımlılıkların güncellenmesi
 - Refactoring işlemleri
-- Pull request oluşturulması
+- Main dalına yeni kod gönderilmesi
 
 Tespit edilen her önemli hata için hatanın
 tekrarlanmasını önleyecek bir regresyon testi
