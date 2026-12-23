@@ -498,3 +498,327 @@ dalı üzerinden yürütülmesi kararlaştırılmıştır.
 - Atlanan test sayısı: 0
 - Toplam süre: 31.783 saniye
 - Sonuç: BUILD SUCCESS
+
+## P-2.12 – Proje Altyapısının Standartlaştırılması
+
+BulTeslim projesinin yeniden üretilebilirlik
+değerlendirmesi sonucunda başlangıç altyapısını
+aşağıdaki teknik ayrıntılara göre standartlaştır.
+
+Önceki kurulum promptlarında belirtilen teknoloji,
+sürüm ve mimari kararlarını koru.
+
+### 1. Proje Kimlik Bilgileri
+
+Maven proje bilgilerini aşağıdaki değerlere
+göre oluştur.
+
+- GroupId: com.bulteslim
+- ArtifactId: bulteslim
+- Version: 0.0.1-SNAPSHOT
+- Name: BulTeslim
+- Description: Kampüs Kayıp ve Bulunan Eşya Yönetim Sistemi
+- URL: https://github.com/zeynepp2003/bulteslim
+- Packaging: jar
+- Java Version: 17
+- Spring Boot Version: 4.2.1
+
+Parent olarak spring-boot-starter-parent kullan.
+
+Boş licenses, developers ve scm alanlarını kaldır.
+
+### 2. Maven Bağımlılıklarının Düzenlenmesi
+
+pom.xml içerisindeki bağımlılıkları aşağıdaki
+sıralamaya göre tanımla.
+
+1. spring-boot-starter-actuator
+2. spring-boot-starter-data-jpa
+3. spring-boot-starter-flyway
+4. spring-boot-starter-security
+5. spring-boot-starter-validation
+6. spring-boot-starter-webmvc
+7. flyway-database-postgresql
+8. postgresql
+9. spring-boot-starter-actuator-test
+10. spring-boot-starter-data-jpa-test
+11. spring-boot-starter-flyway-test
+12. spring-boot-starter-security-test
+13. spring-boot-starter-validation-test
+14. spring-boot-starter-webmvc-test
+15. spring-boot-testcontainers
+16. testcontainers-junit-jupiter
+17. testcontainers-postgresql
+
+PostgreSQL JDBC sürücüsünü runtime scope
+içerisinde tanımla.
+
+9 ile 17 arasındaki bağımlılıkları test scope
+içerisinde tanımla.
+
+Spring Boot tarafından yönetilen bağımlılıklara
+manuel sürüm numarası ekleme.
+
+Build bölümünde spring-boot-maven-plugin kullan.
+
+Bu aşamada ihtiyaç duyulmayan ek bağımlılıkları
+ve Maven eklentilerini projeye dahil etme.
+
+### 3. Maven Wrapper Yapılandırması
+
+Maven Wrapper yapılandırmasını aşağıdaki
+dosyada gerçekleştir.
+
+.mvn/wrapper/maven-wrapper.properties
+
+Aşağıdaki değerleri kullan.
+
+- wrapperVersion=3.3.4
+- distributionType=only-script
+- Maven dağıtım sürümü 3.10.2
+
+Maven dağıtım adresini aşağıdaki şekilde belirle.
+
+https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.2/apache-maven-3.10.2-bin.zip
+
+macOS ortamında mvnw dosyasının çalıştırılabilir
+olmasını sağla.
+
+### 4. Ana Uygulama Sınıfı
+
+Dosya konumu
+
+src/main/java/com/bulteslim/BulteslimApplication.java
+
+Paket adı com.bulteslim olmalıdır.
+
+Sınıfı public olarak tanımla.
+
+Aşağıdaki importları kullan.
+
+- org.springframework.boot.SpringApplication
+- org.springframework.boot.autoconfigure.SpringBootApplication
+
+@SpringBootApplication anotasyonunu sınıf
+üzerinde kullan.
+
+main metodunu public static void main(String[] args)
+şeklinde tanımla.
+
+Metot içerisinde aşağıdaki çağrıyı gerçekleştir.
+
+    SpringApplication.run(BulteslimApplication.class, args);
+
+Başlangıç sınıfına iş mantığı ekleme.
+
+### 5. Testcontainers Yapılandırması
+
+Dosya konumu
+
+src/test/java/com/bulteslim/TestcontainersConfiguration.java
+
+Paket adı com.bulteslim olmalıdır.
+
+Aşağıdaki importları kullan.
+
+- org.springframework.boot.test.context.TestConfiguration
+- org.springframework.boot.testcontainers.service.connection.ServiceConnection
+- org.springframework.context.annotation.Bean
+- org.testcontainers.postgresql.PostgreSQLContainer
+- org.testcontainers.utility.DockerImageName
+
+Sınıfı farklı test paketlerinden erişilebilmesi
+amacıyla public olarak tanımla.
+
+Sınıf üzerinde aşağıdaki anotasyonu kullan.
+
+    @TestConfiguration(proxyBeanMethods = false)
+
+PostgreSQL container nesnesini oluşturan
+metodun adı postgresContainer olmalıdır.
+
+Metodun dönüş tipi PostgreSQLContainer olmalıdır.
+
+Metot üzerinde sırasıyla aşağıdaki anotasyonları
+kullan.
+
+- @Bean
+- @ServiceConnection
+
+Container oluşturulurken aşağıdaki ifadeyi kullan.
+
+    new PostgreSQLContainer(DockerImageName.parse("postgres:17"))
+
+Test container için sabit bir host portu tanımlama.
+
+Geliştirme veritabanının bağlantı bilgilerini
+test yapılandırmasına ekleme.
+
+Container yaşam döngüsünün Spring Boot tarafından
+yönetilmesini sağla.
+
+### 6. Spring Boot Başlangıç Testi
+
+Dosya konumu
+
+src/test/java/com/bulteslim/BulteslimApplicationTests.java
+
+Paket adı com.bulteslim olmalıdır.
+
+Aşağıdaki importları sırasıyla kullan.
+
+- org.junit.jupiter.api.Test
+- org.springframework.boot.test.context.SpringBootTest
+- org.springframework.context.annotation.Import
+
+Sınıf üzerinde anotasyonları aşağıdaki
+sıralamayla tanımla.
+
+    @Import(TestcontainersConfiguration.class)
+    @SpringBootTest
+
+BulteslimApplicationTests sınıfını package-private
+olarak tanımla.
+
+contextLoads metodunu parametresiz ve void
+dönüş tipinde oluştur.
+
+Metot üzerinde @Test anotasyonunu kullan.
+
+Metot gövdesini boş bırak.
+
+Testin amacı Spring Boot uygulama bağlamının
+Testcontainers ile birlikte hatasız yüklenmesini
+doğrulamaktır.
+
+### 7. Test Uygulaması Başlangıç Sınıfı
+
+Dosya konumu
+
+src/test/java/com/bulteslim/TestBulteslimApplication.java
+
+Paket adı com.bulteslim olmalıdır.
+
+SpringApplication sınıfını import et.
+
+TestBulteslimApplication sınıfını public olarak
+tanımla.
+
+public static void main(String[] args) metodunu
+oluştur.
+
+Metot içerisinde aşağıdaki çağrıyı tek satırda
+gerçekleştir.
+
+    SpringApplication.from(BulteslimApplication::main).with(TestcontainersConfiguration.class).run(args);
+
+Bu sınıfı test ortamında uygulamanın geçici
+PostgreSQL veritabanı ile başlatılabilmesi
+amacıyla kullan.
+
+### 8. Git Ignore Kuralları
+
+Spring Initializr tarafından oluşturulan mevcut
+.gitignore kurallarını koru.
+
+Dosyanın sonuna aşağıdaki grupları belirtilen
+sıralamayla ekle.
+
+    ### Environment Variables ###
+    .env
+    .env.*
+    !.env.example
+
+    ### macOS ###
+    .DS_Store
+
+    ### Logs ###
+    *.log
+    logs/
+
+    ### Python AI Test Agent ###
+    .venv/
+    venv/
+    __pycache__/
+    *.pyc
+    .pytest_cache/
+
+    ### Test Reports ###
+    selenium-screenshots/
+    test-reports/
+
+Gerçek ortam değişkenlerini içeren .env
+dosyasının Git tarafından takip edilmesini engelle.
+
+Örnek yapılandırma dosyası olan .env.example
+dosyasının sürümlendirilebilmesini sağla.
+
+Aynı ignore kurallarını birden fazla kez ekleme.
+
+### 9. Kod Biçimlendirme Standartları
+
+Java sınıflarında Spring Initializr tarafından
+oluşturulan başlangıç biçimlendirmesini koru.
+
+- Paket tanımını dosyanın başına yerleştir.
+- Paket ve importlar arasında boş satır bırak.
+- Kullanılmayan importları kaldır.
+- Wildcard import kullanma.
+- Sınıf ve metot isimlerinde İngilizce kullan.
+- Java isimlendirme standartlarına uy.
+- Başlangıç sınıflarına gereksiz yorum ekleme.
+- Test sınıflarını ilgili paket yapısında oluştur.
+- UTF-8 karakter kodlamasını kullan.
+
+### 10. Yeniden Üretilebilirlik Kontrolü
+
+Projenin bağımsız olarak yeniden oluşturulması
+durumunda aşağıdaki kontrolleri gerçekleştir.
+
+- Maven proje kimlik bilgilerini kontrol et.
+- Java ve Spring Boot sürümlerini doğrula.
+- Bağımlılıkların isimlerini ve sıralamasını kontrol et.
+- Maven Wrapper sürümünü doğrula.
+- Paket ve sınıf isimlerini kontrol et.
+- Test anotasyonlarını kontrol et.
+- PostgreSQL test imajını doğrula.
+- Test ortamının geliştirme ortamından bağımsızlığını doğrula.
+- Hassas dosyaların Git dışında kaldığını doğrula.
+
+Aşağıdaki komutları kullan.
+
+    ./mvnw -version
+    ./mvnw clean compile
+    ./mvnw -Dtest=BulteslimApplicationTests test
+
+Gerçekleştirilen komutların sonuçlarını raporla.
+
+Önceki çalıştırmalarda kaydedilmiş test sonuçlarını
+yeni çalıştırmaların sonucu olarak kullanma.
+
+### 11. Bağımsız Yeniden Oluşturma Koşulları
+
+Yeniden üretilebilirlik testi amacıyla boş bir
+proje dizininde çalışılması durumunda mevcut
+GitHub deposunu klonlama.
+
+Mevcut projenin kaynak kodlarını inceleme veya
+başka bir proje dizininden kopyalama.
+
+P-2.2, P-2.4 ve P-2.11 içerisinde belirtilen
+depo işlemlerini gerçek proje geliştirme sürecinin
+adımları olarak değerlendir.
+
+Bağımsız deneme sırasında yalnızca verilen
+promptları ve belirtilen teknoloji bağımlılıklarını
+kullanarak projeyi oluştur.
+
+Mevcut uygulamaları, Docker container'larını
+ve veritabanlarını durdurma veya silme.
+
+GitHub deposuna otomatik gönderim gerçekleştirme.
+
+Bu aşamada yalnızca başlangıç altyapısını oluştur.
+
+İş modüllerini ve sonraki geliştirme aşamalarını
+ilgili promptlar verilmeden oluşturma.
