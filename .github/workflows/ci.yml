@@ -1,0 +1,82 @@
+name: BulTeslim CI
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build, Code Quality and Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Kaynak kodu al
+        uses: actions/checkout@v7
+
+      - name: Java 17 ortamını hazırla
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: pom.xml
+
+      - name: Maven Wrapper çalıştırma izni
+        run: chmod +x mvnw
+
+      - name: Java ve Maven sürümlerini kontrol et
+        run: |
+          java -version
+          ./mvnw -version
+
+      - name: Docker ortamını kontrol et
+        run: docker info
+
+      - name: Checkstyle, derleme ve testleri çalıştır
+        run: ./mvnw -B -ntp clean verify
+
+      - name: Birim testi raporlarını sakla
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-reports
+          path: target/surefire-reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Entegrasyon testi raporlarını sakla
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-test-reports
+          path: target/failsafe-reports/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: JaCoCo kapsam raporlarını sakla
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: jacoco-coverage-reports
+          path: |
+            target/site/jacoco-unit/
+            target/site/jacoco-it/
+            target/site/jacoco-merged/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Checkstyle raporunu sakla
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: checkstyle-report
+          path: target/checkstyle-result.xml
+          retention-days: 14
+          if-no-files-found: warn
