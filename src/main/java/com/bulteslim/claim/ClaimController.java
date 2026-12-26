@@ -21,11 +21,17 @@ import jakarta.validation.Valid;
 @RequestMapping("/api")
 public class ClaimController {
 
-    private final ClaimService claimService;
+        private final ClaimService claimService;
 
-    public ClaimController(ClaimService claimService) {
+    private final ClaimReviewService claimReviewService;
+
+    public ClaimController(
+            ClaimService claimService,
+            ClaimReviewService claimReviewService
+    ) {
 
         this.claimService = claimService;
+        this.claimReviewService = claimReviewService;
     }
 
     @PostMapping(
@@ -125,6 +131,44 @@ public class ClaimController {
                         currentUser.id(),
                         claimId,
                         expectedVersion
+                );
+
+        return ResponseEntity.ok(response);
+    }
+        @PatchMapping("/claims/{id}/approve")
+    public ResponseEntity<ClaimResponse> approveClaim(
+            @AuthenticationPrincipal UserResponse currentUser,
+            @PathVariable("id") Long claimId,
+            @RequestParam("version") Long expectedVersion
+    ) {
+
+        ClaimResponse response =
+                claimReviewService.approveClaim(
+                        currentUser.id(),
+                        claimId,
+                        expectedVersion
+                );
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping(
+            value = "/claims/{id}/reject",
+            consumes = MediaType.APPLICATION_JSON_VALUE
+    )
+    public ResponseEntity<ClaimResponse> rejectClaim(
+            @AuthenticationPrincipal UserResponse currentUser,
+            @PathVariable("id") Long claimId,
+            @RequestParam("version") Long expectedVersion,
+            @Valid @RequestBody RejectClaimRequest request
+    ) {
+
+        ClaimResponse response =
+                claimReviewService.rejectClaim(
+                        currentUser.id(),
+                        claimId,
+                        expectedVersion,
+                        request
                 );
 
         return ResponseEntity.ok(response);

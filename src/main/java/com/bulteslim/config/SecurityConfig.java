@@ -123,6 +123,11 @@ public class SecurityConfig {
                                 HttpMethod.PATCH,
                                 "/api/claims/*/cancel"
                         ).hasRole("STUDENT")
+                                                .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/claims/*/approve",
+                                "/api/claims/*/reject"
+                        ).hasRole("STAFF")
 
                         .anyRequest().authenticated()
                 )

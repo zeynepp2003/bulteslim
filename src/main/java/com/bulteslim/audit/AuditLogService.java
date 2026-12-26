@@ -261,4 +261,65 @@ public class AuditLogService {
 
         auditLogRepository.save(log);
     }
+        public void logClaimApproval(
+            @NotNull @Positive Long actorId,
+            @NotNull @Positive Long claimId
+    ) {
+
+        AuditLog log = new AuditLog(
+                actorId,
+                AuditAction.CLAIM_APPROVED,
+                "CLAIM",
+                claimId,
+                Map.of("status", "PENDING"),
+                Map.of("status", "APPROVED"),
+                "Teslim talebi görevli tarafından onaylandı."
+        );
+
+        auditLogRepository.save(log);
+    }
+
+    public void logClaimRejection(
+            @NotNull @Positive Long actorId,
+            @NotNull @Positive Long claimId,
+            boolean automatic
+    ) {
+
+        String description = automatic
+                ? "Teslim talebi otomatik olarak reddedildi."
+                : "Teslim talebi görevli tarafından reddedildi.";
+
+        AuditLog log = new AuditLog(
+                actorId,
+                AuditAction.CLAIM_REJECTED,
+                "CLAIM",
+                claimId,
+                Map.of("status", "PENDING"),
+                Map.of(
+                        "status", "REJECTED",
+                        "automatic", automatic
+                ),
+                description
+        );
+
+        auditLogRepository.save(log);
+    }
+
+    public void logItemReservation(
+            @NotNull @Positive Long actorId,
+            @NotNull @Positive Long itemId
+    ) {
+
+        AuditLog log = new AuditLog(
+                actorId,
+                AuditAction.ITEM_STATUS_CHANGED,
+                "ITEM",
+                itemId,
+                Map.of("status", "RECEIVED"),
+                Map.of("status", "RESERVED"),
+                "Eşya onaylanan teslim talebi için rezerve edildi."
+        );
+
+        auditLogRepository.save(log);
+    }
 }

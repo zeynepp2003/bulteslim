@@ -257,6 +257,26 @@ private Instant updatedAt;
 
         this.status = ItemStatus.RECEIVED;
     }
+        public void reserve() {
+
+        if (itemType != ItemType.FOUND) {
+
+            throw new InvalidItemStateException(
+                    "Yalnızca bulunan eşyalar "
+                            + "rezerve edilebilir."
+            );
+        }
+
+        if (status != ItemStatus.RECEIVED) {
+
+            throw new InvalidItemStateException(
+                    "Yalnızca teslim alınmış eşyalar "
+                            + "rezerve edilebilir."
+            );
+        }
+
+        this.status = ItemStatus.RESERVED;
+    }
 
     private void requireActive() {
 

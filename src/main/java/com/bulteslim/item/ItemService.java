@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import com.bulteslim.audit.AuditLogService;
+import com.bulteslim.claim.ClaimReviewService;
 import com.bulteslim.exception.InvalidItemException;
 import com.bulteslim.exception.ItemNotFoundException;
 import com.bulteslim.exception.StaleItemVersionException;
@@ -27,21 +28,28 @@ public class ItemService {
     private static final ZoneId ISTANBUL =
             ZoneId.of("Europe/Istanbul");
 
-    private final ItemRepository itemRepository;
+      private final ItemRepository itemRepository;
 
     private final AuditLogService auditLogService;
 
     private final JdbcTemplate jdbcTemplate;
-@PersistenceContext
-private EntityManager entityManager;
+
+    private final ClaimReviewService claimReviewService;
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
     public ItemService(
             ItemRepository itemRepository,
             AuditLogService auditLogService,
-            JdbcTemplate jdbcTemplate
+            JdbcTemplate jdbcTemplate,
+            ClaimReviewService claimReviewService
     ) {
+
         this.itemRepository = itemRepository;
         this.auditLogService = auditLogService;
         this.jdbcTemplate = jdbcTemplate;
+        this.claimReviewService = claimReviewService;
     }
 
     @Transactional
@@ -183,7 +191,7 @@ private EntityManager entityManager;
         return ItemResponse.from(updatedItem);
     }
 
-    @Transactional
+        @Transactional
     public ItemResponse removeItemByStaff(
             @NotNull @Positive Long staffId,
             @NotNull @Positive Long itemId,
@@ -193,7 +201,9 @@ private EntityManager entityManager;
 
         verifyStaff(staffId);
 
-        Item item = findItem(itemId);
+        Item item = itemRepository
+                .findByIdForUpdate(itemId)
+                .orElseThrow(ItemNotFoundException::new);
 
         verifyVersion(item, expectedVersion);
 
@@ -204,8 +214,15 @@ private EntityManager entityManager;
                 request.reason()
         );
 
-        Item updatedItem = itemRepository.saveAndFlush(item);
+        Item updatedItem =
+                itemRepository.saveAndFlush(item);
+
         entityManager.refresh(updatedItem);
+
+        claimReviewService.rejectClaimsForRemovedItem(
+                staffId,
+                itemId
+        );
 
         auditLogService.logItemRemoval(
                 staffId,
