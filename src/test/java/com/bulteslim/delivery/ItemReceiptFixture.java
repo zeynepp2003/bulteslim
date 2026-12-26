@@ -20,7 +20,7 @@ import com.bulteslim.user.UserRepository;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
-abstract class ItemReceiptFixture {
+public abstract class ItemReceiptFixture {
 
     @Autowired
     protected ItemReceiptService receiptService;
@@ -58,7 +58,7 @@ abstract class ItemReceiptFixture {
     protected ItemReceiptRequest request;
 
     @BeforeEach
-    void prepareReceiptData() {
+    protected void prepareReceiptData() {
 
         student = createUser(Role.STUDENT);
 
