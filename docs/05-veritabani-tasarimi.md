@@ -638,6 +638,11 @@ Bir bulunan eşya ilanına ait en fazla bir
 teslim alma kaydı oluşturulabilir.
 
 İlişki türü One-to-One (1:0..1) olarak belirlenmiştir.
+- ItemReceipt.java
+- ItemReceiptRepository.java
+- ItemReceiptResponse.java
+- ItemReceiptService.java
+- ItemReceiptController.java
 
 ### 5.8. İlan ve Fiziksel Teslim İlişkisi
 
@@ -917,6 +922,7 @@ Planlanan migration dosyaları aşağıda belirtilmiştir.
 - V2__create_categories_and_locations.sql
 - V2_1__create_revoked_tokens.sql
 - V2_2__add_password_version.sql
+- V3_3__create_item_receipts.sql
 - V2_3__create_audit_logs.sql
 - V2_4__add_user_version.sql
 - V3__create_items.sql
@@ -924,7 +930,6 @@ Planlanan migration dosyaları aşağıda belirtilmiştir.
 - V3_2__create_item_photos.sql
 - V4__create_claims.sql
 - V5__create_deliveries.sql
-- V8__create_item_receipts.sql
 - V10__create_indexes.sql
 
 
@@ -976,6 +981,24 @@ Uygulanmış migration dosyaları değiştirilmeyecektir.
 
 Yeni şema değişiklikleri yeni migration dosyaları
 üzerinden gerçekleştirilecektir.
+Bulunan eşyaların görevli tarafından teslim
+alınması işlemlerinin teslim taleplerinden önce
+gerçekleştirilebilmesi amacıyla item_receipts
+tablosu planlanan V8 sürümünden V3_3 ara
+sürümüne alınmıştır.
+
+Aynı eşyanın birden fazla teslim alınmasını
+engellemek amacıyla item_id alanında benzersizlik
+kısıtlaması uygulanmıştır.
+
+Teslim alan kullanıcının aktif görevli olması ve
+ilgili ilanın FOUND türünde, RECEIVED durumunda
+bulunması PostgreSQL trigger mekanizmasıyla
+doğrulanmaktadır.
+
+İlan durumunun güncellenmesi, teslim alma kaydının
+oluşturulması ve denetim kaydının oluşturulması
+aynı transaction içerisinde gerçekleştirilmektedir.
 
 ## 13. Veritabanı Test Stratejisi
 

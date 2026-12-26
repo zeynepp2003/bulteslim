@@ -95,6 +95,10 @@ public class SecurityConfig {
                                 HttpMethod.PATCH,
                                 "/api/items/*/remove"
                         ).hasRole("STAFF")
+                                                .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/items/*/receive"
+                        ).hasRole("STAFF")
 
                         .anyRequest().authenticated()
                 )

@@ -144,6 +144,7 @@ Migration dosyaları aşağıdaki dizinde tutulacaktır.
 - V3__create_items.sql
 - V3_1__insert_categories_and_locations.sql
 - V3_2__create_item_photos.sql
+- V3_3__create_item_receipts.sql
 - V4__create_claims.sql
 - V5__create_deliveries.sql
 - V2_3__create_audit_logs.sql
@@ -522,6 +523,11 @@ Planlanan sınıflar aşağıda belirtilmiştir.
 - DeliveryRequest.java
 - DeliveryResponse.java
 - ItemReceiptRequest.java
+- ItemReceipt.java
+- ItemReceiptRepository.java
+- ItemReceiptResponse.java
+- ItemReceiptService.java
+- ItemReceiptController.java
 
 ### 5.8. Audit Paketi
 

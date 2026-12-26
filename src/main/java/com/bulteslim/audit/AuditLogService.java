@@ -197,4 +197,25 @@ public class AuditLogService {
 
         auditLogRepository.save(log);
     }
+        public void logItemReceipt(
+            @NotNull @Positive Long actorId,
+            @NotNull @Positive Long itemId
+    ) {
+
+        AuditLog log = new AuditLog(
+                actorId,
+                AuditAction.ITEM_RECEIVED,
+                "ITEM",
+                itemId,
+                Map.of(
+                        "status", "ACTIVE"
+                ),
+                Map.of(
+                        "status", "RECEIVED"
+                ),
+                "Bulunan eşya görevli tarafından teslim alındı."
+        );
+
+        auditLogRepository.save(log);
+    }
 }

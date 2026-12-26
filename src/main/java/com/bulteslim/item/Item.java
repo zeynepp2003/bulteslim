@@ -243,6 +243,20 @@ private Instant updatedAt;
         this.removedAt = Instant.now();
         this.removalReason = reason.strip();
     }
+        public void receive() {
+
+        requireActive();
+
+        if (itemType != ItemType.FOUND) {
+
+            throw new InvalidItemStateException(
+                    "Yalnızca bulunan eşyalar "
+                            + "teslim alınabilir."
+            );
+        }
+
+        this.status = ItemStatus.RECEIVED;
+    }
 
     private void requireActive() {
 
