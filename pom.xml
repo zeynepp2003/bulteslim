@@ -257,7 +257,51 @@
 
     </executions>
 </plugin>
-     
+<!-- Java kod kalitesi kontrolü -->
+<plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-checkstyle-plugin</artifactId>
+    <version>3.6.0</version>
+
+    <configuration>
+        <consoleOutput>true</consoleOutput>
+        <failOnViolation>true</failOnViolation>
+        <includeTestSourceDirectory>true</includeTestSourceDirectory>
+        <includeResources>false</includeResources>
+        <includeTestResources>false</includeTestResources>
+
+        <checkstyleRules>
+            <module name="Checker">
+                <module name="TreeWalker">
+
+                    <module name="UnusedImports"/>
+                    <module name="RedundantImport"/>
+                    <module name="AvoidStarImport"/>
+
+                    <module name="TypeName"/>
+                    <module name="MethodName"/>
+                    <module name="PackageName"/>
+                    <module name="ParameterName"/>
+
+                    <module name="NeedBraces"/>
+                    <module name="EmptyStatement"/>
+                    <module name="EqualsHashCode"/>
+
+                </module>
+            </module>
+        </checkstyleRules>
+    </configuration>
+
+    <executions>
+        <execution>
+            <id>checkstyle-validation</id>
+            <phase>validate</phase>
+            <goals>
+                <goal>check</goal>
+            </goals>
+        </execution>
+    </executions>
+</plugin>
     </plugins>
 </build>
 
