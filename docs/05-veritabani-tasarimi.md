@@ -278,6 +278,7 @@ bilgilerini saklamaktadır.
 
 - id (BIGINT, PRIMARY KEY, IDENTITY)
 - item_id (BIGINT, FOREIGN KEY, NOT NULL)
+- photo_slot (INTEGER, NOT NULL)
 - file_name (VARCHAR(255), NOT NULL)
 - file_path (VARCHAR(500), NOT NULL, UNIQUE)
 - content_type (VARCHAR(100), NOT NULL)
@@ -298,6 +299,13 @@ bilgilerini saklamaktadır.
 - Dosya isimleri sistem tarafından oluşturulmalıdır.
 - Dosya yolları benzersiz olmalıdır.
 - Dosya içeriği yükleme sırasında doğrulanmalıdır.
+- photo_slot alanı 1 ile 3 arasında olmalıdır.
+- Aynı ilan için photo_slot değeri benzersiz olmalıdır.
+- Fotoğraf sayısı veritabanı kısıtlamalarıyla da
+  korunmalıdır.
+- Dosya isimleri UUID kullanılarak oluşturulmalıdır.
+- JPEG dosyaları jpg uzantısıyla saklanmalıdır.
+- Dosya uzantısı ile içerik türü uyumlu olmalıdır.
 
 Fotoğraf dosyaları kalıcı dosya depolama alanında
 saklanacaktır.
@@ -913,9 +921,9 @@ Planlanan migration dosyaları aşağıda belirtilmiştir.
 - V2_4__add_user_version.sql
 - V3__create_items.sql
 - V3_1__insert_categories_and_locations.sql
+- V3_2__create_item_photos.sql
 - V4__create_claims.sql
 - V5__create_deliveries.sql
-- V7__create_item_photos.sql
 - V8__create_item_receipts.sql
 - V10__create_indexes.sql
 

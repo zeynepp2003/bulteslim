@@ -143,6 +143,7 @@ Migration dosyaları aşağıdaki dizinde tutulacaktır.
 - V2__create_categories_and_locations.sql
 - V3__create_items.sql
 - V3_1__insert_categories_and_locations.sql
+- V3_2__create_item_photos.sql
 - V4__create_claims.sql
 - V5__create_deliveries.sql
 - V2_3__create_audit_logs.sql
@@ -455,6 +456,8 @@ Planlanan sınıflar aşağıda belirtilmiştir.
 - ItemResponse.java
 - ItemFilterRequest.java
 - ItemSpecification.java
+- ItemPhoto.java
+- ItemPhotoRepository.java
 
 ### 5.4. Category Paketi
 

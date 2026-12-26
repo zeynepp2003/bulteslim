@@ -15,6 +15,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import com.bulteslim.exception.EmailAlreadyExistsException;
 import com.bulteslim.exception.InvalidCredentialsException;
@@ -25,6 +26,8 @@ import com.bulteslim.exception.ItemNotFoundException;
 import com.bulteslim.exception.StaleItemVersionException;
 import com.bulteslim.exception.StaleUserVersionException;
 import com.bulteslim.exception.UserNotFoundException;
+import com.bulteslim.storage.FileStorageException;
+import com.bulteslim.storage.InvalidPhotoException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
@@ -274,6 +277,49 @@ public class GlobalExceptionHandler {
                 HttpStatus.CONFLICT,
                 "INVALID_ITEM_STATE",
                 exception.getMessage(),
+                request,
+                Map.of()
+        );
+    }
+        @ExceptionHandler(InvalidPhotoException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidPhoto(
+            InvalidPhotoException exception,
+            HttpServletRequest request
+    ) {
+
+        return buildResponse(
+                HttpStatus.BAD_REQUEST,
+                "INVALID_PHOTO",
+                exception.getMessage(),
+                request,
+                Map.of()
+        );
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleUploadSizeExceeded(
+            MaxUploadSizeExceededException exception,
+            HttpServletRequest request
+    ) {
+
+        return buildResponse(
+                HttpStatus.valueOf(413),
+                "FILE_TOO_LARGE",
+                "Fotoğraf boyutu 5 MB değerini aşamaz.",
+                request,
+                Map.of()
+        );
+    }
+        @ExceptionHandler(FileStorageException.class)
+    public ResponseEntity<ApiErrorResponse> handleFileStorage(
+            FileStorageException exception,
+            HttpServletRequest request
+    ) {
+
+        return buildResponse(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "FILE_STORAGE_ERROR",
+                "Fotoğraf depolama işlemi gerçekleştirilemedi.",
                 request,
                 Map.of()
         );

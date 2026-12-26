@@ -101,6 +101,11 @@
 			<artifactId>testcontainers-postgresql</artifactId>
 			<scope>test</scope>
 		</dependency>
+        <dependency>
+    <groupId>com.twelvemonkeys.imageio</groupId>
+    <artifactId>imageio-webp</artifactId>
+    <version>3.13.0</version>
+</dependency>
 	</dependencies>
 <build>
     <plugins>

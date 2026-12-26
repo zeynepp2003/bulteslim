@@ -281,6 +281,21 @@ kabul edilmelidir.
 
 Dosya uzantısı, MIME türü ve gerçek dosya
 içeriği doğrulanmalıdır.
+Dosya uzantıları büyük ve küçük harf ayrımı
+yapılmadan değerlendirilmelidir.
+
+JPEG dosyaları jpg veya jpeg uzantısıyla
+yüklenebilmelidir.
+
+Depolama sırasında JPEG dosyaları jpg uzantısıyla
+standartlaştırılmalıdır.
+
+Aşırı bellek kullanımının önlenmesi amacıyla
+görüntü çözünürlüğü en fazla 25.000.000 piksel
+olmalıdır.
+
+Görüntü içeriği uygun bir görüntü okuyucusu
+aracılığıyla açılarak doğrulanmalıdır.
 
 ### BR-33 – Fotoğraf Yönetim Yetkisi
 
