@@ -45,6 +45,9 @@ public class GlobalExceptionHandler {
                             || "passwordDifferent".equals(field)) {
                         field = "newPassword";
                     }
+                    if ("roleAllowed".equals(field)) {
+                        field = "role";
+                    }
 
                     fieldErrors.putIfAbsent(
                             field,
