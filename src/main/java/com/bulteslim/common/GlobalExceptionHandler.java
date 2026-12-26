@@ -20,6 +20,7 @@ import com.bulteslim.exception.EmailAlreadyExistsException;
 import com.bulteslim.exception.InvalidCredentialsException;
 import com.bulteslim.exception.InvalidCurrentPasswordException;
 import com.bulteslim.exception.InvalidItemException;
+import com.bulteslim.exception.ItemNotFoundException;
 import com.bulteslim.exception.StaleUserVersionException;
 import com.bulteslim.exception.UserNotFoundException;
 
@@ -52,6 +53,9 @@ public class GlobalExceptionHandler {
                     }
                     if ("roleAllowed".equals(field)) {
                         field = "role";
+                    }
+                    if ("dateRangeValid".equals(field)) {
+                        field = "endDate";
                     }
 
                     fieldErrors.putIfAbsent(
@@ -240,6 +244,19 @@ public class GlobalExceptionHandler {
                 HttpStatus.BAD_REQUEST,
                 "INVALID_ITEM",
                 exception.getMessage(),
+                request,
+                Map.of()
+        );
+    }
+        @ExceptionHandler(ItemNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleItemNotFound(
+            HttpServletRequest request
+    ) {
+
+        return buildResponse(
+                HttpStatus.NOT_FOUND,
+                "ITEM_NOT_FOUND",
+                "İlan bulunamadı.",
                 request,
                 Map.of()
         );
