@@ -75,4 +75,51 @@ public interface ClaimRepository
     Optional<Claim> findByIdForUpdate(
             @Param("id") Long id
     );
+        @Query(
+            value = """
+                    SELECT c
+                    FROM Claim c, Item i
+                    WHERE c.itemId = i.id
+                        AND c.status =
+                            com.bulteslim.claim.ClaimStatus.APPROVED
+                        AND i.status =
+                            com.bulteslim.item.ItemStatus.RESERVED
+                        AND i.itemType =
+                            com.bulteslim.item.ItemType.FOUND
+                        AND EXISTS (
+                            SELECT r.id
+                            FROM ItemReceipt r
+                            WHERE r.itemId = c.itemId
+                        )
+                        AND NOT EXISTS (
+                            SELECT d.id
+                            FROM Delivery d
+                            WHERE d.itemId = c.itemId
+                        )
+                    """,
+            countQuery = """
+                    SELECT COUNT(c)
+                    FROM Claim c, Item i
+                    WHERE c.itemId = i.id
+                        AND c.status =
+                            com.bulteslim.claim.ClaimStatus.APPROVED
+                        AND i.status =
+                            com.bulteslim.item.ItemStatus.RESERVED
+                        AND i.itemType =
+                            com.bulteslim.item.ItemType.FOUND
+                        AND EXISTS (
+                            SELECT r.id
+                            FROM ItemReceipt r
+                            WHERE r.itemId = c.itemId
+                        )
+                        AND NOT EXISTS (
+                            SELECT d.id
+                            FROM Delivery d
+                            WHERE d.itemId = c.itemId
+                        )
+                    """
+    )
+    Page<Claim> findPendingDeliveries(
+            Pageable pageable
+    );
 }

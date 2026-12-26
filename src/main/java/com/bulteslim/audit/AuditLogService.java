@@ -322,4 +322,64 @@ public class AuditLogService {
 
         auditLogRepository.save(log);
     }
+        public void logDeliveryCompletion(
+            @NotNull @Positive Long actorId,
+            @NotNull @Positive Long deliveryId,
+            @NotNull @Positive Long itemId,
+            @NotNull @Positive Long claimId,
+            @NotNull @Positive Long recipientId
+    ) {
+
+        AuditLog log = new AuditLog(
+                actorId,
+                AuditAction.DELIVERY_COMPLETED,
+                "DELIVERY",
+                deliveryId,
+                null,
+                Map.of(
+                        "itemId", itemId,
+                        "claimId", claimId,
+                        "recipientId", recipientId
+                ),
+                "Eşya hak sahibi öğrenciye teslim edildi."
+        );
+
+        auditLogRepository.save(log);
+    }
+
+    public void logClaimCompletion(
+            @NotNull @Positive Long actorId,
+            @NotNull @Positive Long claimId
+    ) {
+
+        AuditLog log = new AuditLog(
+                actorId,
+                AuditAction.CLAIM_COMPLETED,
+                "CLAIM",
+                claimId,
+                Map.of("status", "APPROVED"),
+                Map.of("status", "COMPLETED"),
+                "Fiziksel teslim sonrasında talep tamamlandı."
+        );
+
+        auditLogRepository.save(log);
+    }
+
+    public void logItemDelivery(
+            @NotNull @Positive Long actorId,
+            @NotNull @Positive Long itemId
+    ) {
+
+        AuditLog log = new AuditLog(
+                actorId,
+                AuditAction.ITEM_STATUS_CHANGED,
+                "ITEM",
+                itemId,
+                Map.of("status", "RESERVED"),
+                Map.of("status", "DELIVERED"),
+                "Eşyanın fiziksel teslim işlemi tamamlandı."
+        );
+
+        auditLogRepository.save(log);
+    }
 }

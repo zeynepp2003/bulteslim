@@ -128,6 +128,21 @@ public class SecurityConfig {
                                 "/api/claims/*/approve",
                                 "/api/claims/*/reject"
                         ).hasRole("STAFF")
+                                                .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/claims/*/deliver"
+                        ).hasRole("STAFF")
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/deliveries",
+                                "/api/deliveries/pending"
+                        ).hasRole("STAFF")
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/deliveries/my"
+                        ).hasRole("STUDENT")
 
                         .anyRequest().authenticated()
                 )
