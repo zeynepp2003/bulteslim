@@ -4,11 +4,14 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -16,6 +19,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import com.bulteslim.exception.EmailAlreadyExistsException;
 import com.bulteslim.exception.InvalidCredentialsException;
 import com.bulteslim.exception.InvalidCurrentPasswordException;
+import com.bulteslim.exception.StaleUserVersionException;
 import com.bulteslim.exception.UserNotFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -176,7 +180,55 @@ public class GlobalExceptionHandler {
                 )
         );
     }
+       @ExceptionHandler({
+            StaleUserVersionException.class,
+            OptimisticLockingFailureException.class
+    })
+    public ResponseEntity<ApiErrorResponse> handleVersionConflict(
+            HttpServletRequest request
+    ) {
 
+        return buildResponse(
+                HttpStatus.CONFLICT,
+                "VERSION_CONFLICT",
+                "Kayıt başka bir işlem tarafından güncellendi. "
+                        + "Lütfen bilgileri yenileyiniz.",
+                request,
+                Map.of()
+        );
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleAccessDenied(
+            HttpServletRequest request
+    ) {
+
+        return buildResponse(
+                HttpStatus.FORBIDDEN,
+                "ACCESS_DENIED",
+                "Bu işlemi gerçekleştirme yetkiniz bulunmamaktadır.",
+                request,
+                Map.of()
+        );
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiErrorResponse> handleMissingParameter(
+            MissingServletRequestParameterException exception,
+            HttpServletRequest request
+    ) {
+
+        return buildResponse(
+                HttpStatus.BAD_REQUEST,
+                "MISSING_PARAMETER",
+                "Zorunlu istek parametresi eksik.",
+                request,
+                Map.of(
+                        exception.getParameterName(),
+                        "Bu parametre zorunludur."
+                )
+        );
+    }
     private ResponseEntity<ApiErrorResponse> buildResponse(
             HttpStatus status,
             String code,

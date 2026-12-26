@@ -22,9 +22,11 @@ import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -537,5 +539,360 @@ class AdminControllerIT {
                 .andExpect(jsonPath("$.path").value(USERS_URL))
                 .andExpect(jsonPath("$.fieldErrors.page")
                         .isNotEmpty());
+    }
+        private ResultActions patchUser(
+            AppUser actor,
+            Long targetId,
+            String operation,
+            String version,
+            String body
+    ) throws Exception {
+
+        return mockMvc.perform(
+                patch(USERS_URL + "/" + targetId + "/" + operation)
+                        .with(csrf())
+                        .header(
+                                "Authorization",
+                                "Bearer " + generateToken(actor)
+                        )
+                        .param("version", version)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body)
+        );
+    }
+
+    @Test
+    @DisplayName("FR-15 Öğrenci görevli yapılabilmeli")
+    void shouldPromoteStudentToStaff() throws Exception {
+
+        patchUser(
+                admin,
+                student.getId(),
+                "role",
+                "0",
+                "{\"role\":\"STAFF\"}"
+        )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("STAFF"))
+                .andExpect(jsonPath("$.version").value(1))
+                .andExpect(jsonPath("$.active").value(true))
+                .andExpect(jsonPath("$.passwordHash").doesNotExist());
+
+        entityManager.clear();
+
+        AppUser updated = userRepository.findById(student.getId())
+                .orElseThrow();
+
+        assertThat(updated.getRole()).isEqualTo(Role.STAFF);
+    }
+
+    @Test
+    @DisplayName("FR-15 Görevli öğrenci yapılabilmeli")
+    void shouldDemoteStaffToStudent() throws Exception {
+
+        patchUser(
+                admin,
+                staff.getId(),
+                "role",
+                "0",
+                "{\"role\":\"STUDENT\"}"
+        )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("STUDENT"))
+                .andExpect(jsonPath("$.version").value(1));
+    }
+
+    @Test
+    @DisplayName("FR-16 Hesap pasifleştirilebilmeli")
+    void shouldDeactivateStudentAccount() throws Exception {
+
+        patchUser(
+                admin,
+                student.getId(),
+                "status",
+                "0",
+                "{\"active\":false}"
+        )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.active").value(false))
+                .andExpect(jsonPath("$.version").value(1));
+
+        entityManager.clear();
+
+        assertThat(userRepository.findById(student.getId())
+                .orElseThrow().isActive()).isFalse();
+    }
+
+    @Test
+    @DisplayName("FR-16 Hesap tekrar aktifleştirilebilmeli")
+    void shouldReactivateStudentAccount() throws Exception {
+
+        patchUser(
+                admin,
+                student.getId(),
+                "status",
+                "0",
+                "{\"active\":false}"
+        ).andExpect(status().isOk());
+
+        patchUser(
+                admin,
+                student.getId(),
+                "status",
+                "1",
+                "{\"active\":true}"
+        )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.active").value(true))
+                .andExpect(jsonPath("$.version").value(2));
+    }
+
+    @Test
+    @DisplayName("FR-17 Yönetici kendi rolünü değiştirememeli")
+    void shouldForbidOwnRoleChange() throws Exception {
+
+        patchUser(
+                admin,
+                admin.getId(),
+                "role",
+                "0",
+                "{\"role\":\"STUDENT\"}"
+        ).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("FR-18 Yönetici kendisini pasifleştirememeli")
+    void shouldForbidOwnDeactivation() throws Exception {
+
+        patchUser(
+                admin,
+                admin.getId(),
+                "status",
+                "0",
+                "{\"active\":false}"
+        ).andExpect(status().isForbidden());
+    }
+
+    @ParameterizedTest
+    @EnumSource(
+            value = Role.class,
+            names = {"STUDENT", "STAFF"}
+    )
+    @DisplayName("Yönetici olmayanlar rol değiştirememeli")
+    void shouldForbidRoleUpdateForNonAdmins(Role role)
+            throws Exception {
+
+        AppUser actor = role == Role.STUDENT
+                ? student : staff;
+
+        patchUser(
+                actor,
+                admin.getId(),
+                "role",
+                "0",
+                "{\"role\":\"STAFF\"}"
+        ).andExpect(status().isForbidden());
+    }
+
+    @ParameterizedTest
+    @EnumSource(
+            value = Role.class,
+            names = {"STUDENT", "STAFF"}
+    )
+    @DisplayName("Yönetici olmayanlar hesap durumu değiştirememeli")
+    void shouldForbidStatusUpdateForNonAdmins(Role role)
+            throws Exception {
+
+        AppUser actor = role == Role.STUDENT
+                ? student : staff;
+
+        patchUser(
+                actor,
+                admin.getId(),
+                "status",
+                "0",
+                "{\"active\":false}"
+        ).andExpect(status().isForbidden());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"role\":\"ADMIN\"}",
+            "{\"role\":null}",
+            "{\"role\":\"UNKNOWN\"}",
+            "{}"
+    })
+    @DisplayName("Geçersiz rol bilgileri reddedilmeli")
+    void shouldRejectInvalidRoleBody(String body)
+            throws Exception {
+
+        patchUser(
+                admin,
+                student.getId(),
+                "role",
+                "0",
+                body
+        ).andExpect(status().isBadRequest());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"active\":null}",
+            "{}",
+            "{\"active\":\"invalid\"}"
+    })
+    @DisplayName("Geçersiz hesap durumu reddedilmeli")
+    void shouldRejectInvalidStatusBody(String body)
+            throws Exception {
+
+        patchUser(
+                admin,
+                student.getId(),
+                "status",
+                "0",
+                body
+        ).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Olmayan kullanıcının rolü değiştirilememeli")
+    void shouldRejectMissingRoleTarget() throws Exception {
+
+        patchUser(
+                admin,
+                Long.MAX_VALUE,
+                "role",
+                "0",
+                "{\"role\":\"STAFF\"}"
+        ).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Olmayan hesabın durumu değiştirilememeli")
+    void shouldRejectMissingStatusTarget() throws Exception {
+
+        patchUser(
+                admin,
+                Long.MAX_VALUE,
+                "status",
+                "0",
+                "{\"active\":false}"
+        ).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("BR-88 Eski sürümle rol değiştirilmemeli")
+    void shouldRejectStaleRoleUpdate() throws Exception {
+
+        patchUser(
+                admin,
+                student.getId(),
+                "role",
+                "0",
+                "{\"role\":\"STAFF\"}"
+        ).andExpect(status().isOk());
+
+        patchUser(
+                admin,
+                student.getId(),
+                "role",
+                "0",
+                "{\"role\":\"STUDENT\"}"
+        ).andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("BR-88 Eski sürümle hesap değiştirilmemeli")
+    void shouldRejectStaleStatusUpdate() throws Exception {
+
+        patchUser(
+                admin,
+                student.getId(),
+                "status",
+                "0",
+                "{\"active\":false}"
+        ).andExpect(status().isOk());
+
+        patchUser(
+                admin,
+                student.getId(),
+                "status",
+                "0",
+                "{\"active\":true}"
+        ).andExpect(status().isConflict());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"-1", "-100", "abc"})
+    @DisplayName("Geçersiz sürüm parametresi reddedilmeli")
+    void shouldRejectInvalidVersionParameter(String version)
+            throws Exception {
+
+        patchUser(
+                admin,
+                student.getId(),
+                "role",
+                version,
+                "{\"role\":\"STAFF\"}"
+        ).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Sürüm parametresi zorunlu olmalı")
+    void shouldRequireVersionParameter() throws Exception {
+
+        mockMvc.perform(
+                patch(USERS_URL + "/" + student.getId() + "/role")
+                        .with(csrf())
+                        .header(
+                                "Authorization",
+                                "Bearer " + generateToken(admin)
+                        )
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"role\":\"STAFF\"}")
+        ).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("JWT olmadan rol değiştirilememeli")
+    void shouldRejectRoleUpdateWithoutToken() throws Exception {
+
+        mockMvc.perform(
+                patch(USERS_URL + "/" + student.getId() + "/role")
+                        .with(csrf())
+                        .param("version", "0")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"role\":\"STAFF\"}")
+        ).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("Aynı rol tekrar atanırsa sürüm artmamalı")
+    void shouldPreserveVersionForUnchangedRole() throws Exception {
+
+        patchUser(
+                admin,
+                student.getId(),
+                "role",
+                "0",
+                "{\"role\":\"STUDENT\"}"
+        )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value(0));
+    }
+
+    @Test
+    @DisplayName("Aynı hesap durumunda sürüm artmamalı")
+    void shouldPreserveVersionForUnchangedStatus() throws Exception {
+
+        patchUser(
+                admin,
+                student.getId(),
+                "status",
+                "0",
+                "{\"active\":true}"
+        )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value(0));
     }
 }
