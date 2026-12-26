@@ -67,7 +67,8 @@ public class SecurityConfig {
 
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/items"
+                                "/api/items",
+                                "/api/items/*/photo"
                         ).hasRole("STUDENT")
 
                         .requestMatchers(

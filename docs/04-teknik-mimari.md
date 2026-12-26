@@ -458,6 +458,9 @@ Planlanan sınıflar aşağıda belirtilmiştir.
 - ItemSpecification.java
 - ItemPhoto.java
 - ItemPhotoRepository.java
+- ItemPhotoService.java
+- ItemPhotoController.java
+- ItemPhotoResponse.java
 
 ### 5.4. Category Paketi
 
@@ -543,7 +546,9 @@ Planlanan sınıflar aşağıda belirtilmiştir.
 - FileValidationService.java
 - FileStorageProperties.java
 - FileStorageException.java
-
+- ValidatedPhoto.java
+- StoredPhoto.java
+- InvalidPhotoException.java
 ### 5.10. Common Paketi
 
 Uygulamanın farklı modülleri tarafından kullanılan
@@ -714,6 +719,24 @@ tanımlanacaktır.
 - PATCH /api/items/{id}/close
 - PATCH /api/items/{id}/remove
 - POST /api/items/{id}/photo
+Fotoğraf yükleme işlemleri multipart/form-data
+formatında gerçekleştirilecektir.
+
+Her istekte file isimli alan üzerinden bir adet
+fotoğraf kabul edilecektir.
+
+Bir ilana en fazla üç fotoğraf yüklenebilir.
+
+Fotoğraf yükleme sırasında ilgili ilan kaydı
+PESSIMISTIC_WRITE mekanizmasıyla kilitlenecektir.
+
+Veritabanı işleminin geri alınması durumunda
+kaydedilen fiziksel dosyanın temizlenmesi için
+transaction synchronization mekanizması
+kullanılacaktır.
+
+Fotoğrafların fiziksel depolama yolları API
+yanıtlarında paylaşılmayacaktır.
 
 Arama ve filtreleme işlemleri GET /api/items
 endpoint'i üzerinden sorgu parametreleri
