@@ -144,7 +144,7 @@ Migration dosyaları aşağıdaki dizinde tutulacaktır.
 - V3__create_items.sql
 - V4__create_claims.sql
 - V5__create_deliveries.sql
-- V6__create_audit_logs.sql
+- V2_3__create_audit_logs.sql
 
 Veritabanı şemasının oluşturulması ve güncellenmesi
 Flyway tarafından yönetilecektir.
