@@ -21,7 +21,7 @@ public class SecurityConfig {
     ) throws Exception {
 
         http
-                                .csrf(csrf -> csrf
+                .csrf(csrf -> csrf
                         .ignoringRequestMatchers(request ->
                                 "POST".equals(request.getMethod())
                                         && (
@@ -64,10 +64,36 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/admin/**"
                         ).hasRole("ADMIN")
-                         .requestMatchers(
+
+                        .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/items"
                         ).hasRole("STUDENT")
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/items/my"
+                        ).hasRole("STUDENT")
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/items/*"
+                        ).hasRole("STUDENT")
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/items/*"
+                        ).hasRole("STUDENT")
+
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/items/*/close"
+                        ).hasRole("STUDENT")
+
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/items/*/remove"
+                        ).hasRole("STAFF")
 
                         .anyRequest().authenticated()
                 )

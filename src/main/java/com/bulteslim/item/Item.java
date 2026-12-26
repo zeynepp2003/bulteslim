@@ -4,7 +4,8 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 import org.hibernate.annotations.Generated;
-import org.hibernate.generator.EventType;
+
+import com.bulteslim.exception.InvalidItemStateException;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -73,10 +74,10 @@ public class Item {
             insertable = false, updatable = false)
     private Instant createdAt;
 
-    @Generated(event = {EventType.INSERT, EventType.UPDATE})
-    @Column(name = "updated_at", nullable = false,
-            insertable = false, updatable = false)
-    private Instant updatedAt;
+    @Generated
+@Column(name = "updated_at", nullable = false,
+        insertable = false, updatable = false)
+private Instant updatedAt;
 
     @Version
     @Column(name = "version", nullable = false)
@@ -166,5 +167,91 @@ public class Item {
 
     public long getVersion() {
         return version;
+    }
+        public void update(
+            String title,
+            String description,
+            Long categoryId,
+            Long locationId,
+            LocalDate eventDate
+    ) {
+
+        requireActive();
+
+        this.title = title.strip();
+        this.description = description.strip();
+        this.categoryId = categoryId;
+        this.locationId = locationId;
+        this.eventDate = eventDate;
+    }
+
+    public void close() {
+
+        requireActive();
+
+        if (itemType != ItemType.LOST) {
+
+            throw new InvalidItemStateException(
+                    "Yalnızca kayıp eşya ilanları kapatılabilir."
+            );
+        }
+
+        this.status = ItemStatus.CLOSED;
+    }
+
+    public void removeByOwner() {
+
+        requireActive();
+
+        this.status = ItemStatus.REMOVED;
+        this.removedBy = ownerId;
+        this.removedAt = Instant.now();
+        this.removalReason = null;
+    }
+
+    public void removeByStaff(
+            Long staffId,
+            String reason
+    ) {
+
+        if (status != ItemStatus.ACTIVE
+                && status != ItemStatus.RECEIVED) {
+
+            throw new InvalidItemStateException(
+                    "Bu durumdaki ilan görevli tarafından kaldırılamaz."
+            );
+        }
+
+        if (staffId == null || staffId <= 0) {
+
+            throw new IllegalArgumentException(
+                    "Geçerli bir görevli kimliği gereklidir."
+            );
+        }
+
+        if (reason == null
+                || reason.strip().length() < 10
+                || reason.strip().length() > 500) {
+
+            throw new IllegalArgumentException(
+                    "Geçerli bir kaldırma gerekçesi gereklidir."
+            );
+        }
+
+        this.status = ItemStatus.REMOVED;
+        this.removedBy = staffId;
+        this.removedAt = Instant.now();
+        this.removalReason = reason.strip();
+    }
+
+    private void requireActive() {
+
+        if (status != ItemStatus.ACTIVE) {
+
+            throw new InvalidItemStateException(
+                    "Yalnızca aktif ilanlar üzerinde "
+                            + "bu işlem gerçekleştirilebilir."
+            );
+        }
     }
 }

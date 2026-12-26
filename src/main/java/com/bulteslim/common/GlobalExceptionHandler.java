@@ -20,7 +20,9 @@ import com.bulteslim.exception.EmailAlreadyExistsException;
 import com.bulteslim.exception.InvalidCredentialsException;
 import com.bulteslim.exception.InvalidCurrentPasswordException;
 import com.bulteslim.exception.InvalidItemException;
+import com.bulteslim.exception.InvalidItemStateException;
 import com.bulteslim.exception.ItemNotFoundException;
+import com.bulteslim.exception.StaleItemVersionException;
 import com.bulteslim.exception.StaleUserVersionException;
 import com.bulteslim.exception.UserNotFoundException;
 
@@ -185,8 +187,9 @@ public class GlobalExceptionHandler {
                 )
         );
     }
-       @ExceptionHandler({
+        @ExceptionHandler({
             StaleUserVersionException.class,
+            StaleItemVersionException.class,
             OptimisticLockingFailureException.class
     })
     public ResponseEntity<ApiErrorResponse> handleVersionConflict(
@@ -257,6 +260,20 @@ public class GlobalExceptionHandler {
                 HttpStatus.NOT_FOUND,
                 "ITEM_NOT_FOUND",
                 "İlan bulunamadı.",
+                request,
+                Map.of()
+        );
+    }
+        @ExceptionHandler(InvalidItemStateException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidItemState(
+            InvalidItemStateException exception,
+            HttpServletRequest request
+    ) {
+
+        return buildResponse(
+                HttpStatus.CONFLICT,
+                "INVALID_ITEM_STATE",
+                exception.getMessage(),
                 request,
                 Map.of()
         );

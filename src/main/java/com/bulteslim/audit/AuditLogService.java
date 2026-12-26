@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import com.bulteslim.item.ItemStatus;
 import com.bulteslim.user.Role;
 
 import jakarta.validation.constraints.NotNull;
@@ -119,6 +120,79 @@ public class AuditLogService {
                         "status", "ACTIVE"
                 ),
                 "Eşya ilanı oluşturuldu."
+        );
+
+        auditLogRepository.save(log);
+    }
+        public void logItemUpdate(
+            @NotNull @Positive Long actorId,
+            @NotNull @Positive Long itemId,
+            long previousVersion,
+            long newVersion
+    ) {
+
+        AuditLog log = new AuditLog(
+                actorId,
+                AuditAction.ITEM_UPDATED,
+                "ITEM",
+                itemId,
+                Map.of("version", previousVersion),
+                Map.of("version", newVersion),
+                "İlan bilgileri güncellendi."
+        );
+
+        auditLogRepository.save(log);
+    }
+
+    public void logItemClosure(
+            @NotNull @Positive Long actorId,
+            @NotNull @Positive Long itemId
+    ) {
+
+        AuditLog log = new AuditLog(
+                actorId,
+                AuditAction.ITEM_CLOSED,
+                "ITEM",
+                itemId,
+                Map.of("status", ItemStatus.ACTIVE.name()),
+                Map.of("status", ItemStatus.CLOSED.name()),
+                "Kayıp eşya ilanı kapatıldı."
+        );
+
+        auditLogRepository.save(log);
+    }
+
+    public void logItemRemoval(
+            @NotNull @Positive Long actorId,
+            @NotNull @Positive Long itemId,
+            @NotNull ItemStatus previousStatus,
+            String reason
+    ) {
+
+        Map<String, Object> newValue;
+
+        if (reason == null) {
+
+            newValue = Map.of(
+                    "status", ItemStatus.REMOVED.name()
+            );
+
+        } else {
+
+            newValue = Map.of(
+                    "status", ItemStatus.REMOVED.name(),
+                    "reason", reason
+            );
+        }
+
+        AuditLog log = new AuditLog(
+                actorId,
+                AuditAction.ITEM_REMOVED,
+                "ITEM",
+                itemId,
+                Map.of("status", previousStatus.name()),
+                newValue,
+                "İlan yayından kaldırıldı."
         );
 
         auditLogRepository.save(log);
