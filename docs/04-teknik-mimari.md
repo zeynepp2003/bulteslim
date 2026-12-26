@@ -461,6 +461,8 @@ Planlanan sınıflar aşağıda belirtilmiştir.
 - ItemPhotoService.java
 - ItemPhotoController.java
 - ItemPhotoResponse.java
+- ItemPhotoQueryService.java
+- ItemPhotoContent.java
 
 ### 5.4. Category Paketi
 
@@ -716,6 +718,8 @@ tanımlanacaktır.
 - PUT /api/items/{id}
 - DELETE /api/items/{id}
 - GET /api/items/my
+- GET /api/items/{id}/photos
+- GET /api/items/{id}/photos/{photoId}
 - PATCH /api/items/{id}/close
 - PATCH /api/items/{id}/remove
 - POST /api/items/{id}/photo
@@ -729,7 +733,19 @@ Bir ilana en fazla üç fotoğraf yüklenebilir.
 
 Fotoğraf yükleme sırasında ilgili ilan kaydı
 PESSIMISTIC_WRITE mekanizmasıyla kilitlenecektir.
+Fotoğrafların görüntülenmesinde ilgili ilanın
+görünürlük kuralları uygulanacaktır.
 
+Fotoğraf bilgileri photo_slot alanına göre artan
+sırada listelenecektir.
+
+Fotoğraf içeriğine erişim sırasında fotoğrafın
+ilgili ilana ait olduğu doğrulanacaktır.
+
+Fiziksel dosya yolları istemciye gönderilmeyecektir.
+
+Fotoğraf içerikleri uygun Content-Type bilgisiyle
+ve Cache-Control: no-store başlığıyla döndürülecektir.
 Veritabanı işleminin geri alınması durumunda
 kaydedilen fiziksel dosyanın temizlenmesi için
 transaction synchronization mekanizması

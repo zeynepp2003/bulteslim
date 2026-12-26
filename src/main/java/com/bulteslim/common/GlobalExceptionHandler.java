@@ -23,6 +23,7 @@ import com.bulteslim.exception.InvalidCurrentPasswordException;
 import com.bulteslim.exception.InvalidItemException;
 import com.bulteslim.exception.InvalidItemStateException;
 import com.bulteslim.exception.ItemNotFoundException;
+import com.bulteslim.exception.ItemPhotoNotFoundException;
 import com.bulteslim.exception.StaleItemVersionException;
 import com.bulteslim.exception.StaleUserVersionException;
 import com.bulteslim.exception.UserNotFoundException;
@@ -320,6 +321,20 @@ public class GlobalExceptionHandler {
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "FILE_STORAGE_ERROR",
                 "Fotoğraf depolama işlemi gerçekleştirilemedi.",
+                request,
+                Map.of()
+        );
+    }
+        @ExceptionHandler(ItemPhotoNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleItemPhotoNotFound(
+            ItemPhotoNotFoundException exception,
+            HttpServletRequest request
+    ) {
+
+        return buildResponse(
+                HttpStatus.NOT_FOUND,
+                "ITEM_PHOTO_NOT_FOUND",
+                exception.getMessage(),
                 request,
                 Map.of()
         );

@@ -26,4 +26,8 @@ public interface ItemPhotoRepository
     Optional<ItemPhoto> findByFilePath(
             String filePath
     );
+        Optional<ItemPhoto> findByIdAndItemId(
+            Long id,
+            Long itemId
+    );
 }

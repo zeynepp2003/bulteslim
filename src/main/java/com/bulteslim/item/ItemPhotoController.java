@@ -2,10 +2,13 @@ package com.bulteslim.item;
 
 import java.util.List;
 
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,10 +25,14 @@ public class ItemPhotoController {
 
     private final ItemPhotoService itemPhotoService;
 
+    private final ItemPhotoQueryService photoQueryService;
+
     public ItemPhotoController(
-            ItemPhotoService itemPhotoService
+            ItemPhotoService itemPhotoService,
+            ItemPhotoQueryService photoQueryService
     ) {
         this.itemPhotoService = itemPhotoService;
+        this.photoQueryService = photoQueryService;
     }
 
     @PostMapping(
@@ -58,5 +65,54 @@ public class ItemPhotoController {
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+    @GetMapping("/{id}/photos")
+    public ResponseEntity<List<ItemPhotoResponse>> listPhotos(
+            @AuthenticationPrincipal UserResponse currentUser,
+            @PathVariable("id") Long itemId
+    ) {
+
+        List<ItemPhotoResponse> photos =
+                photoQueryService.listPhotos(
+                        currentUser.id(),
+                        itemId
+                );
+
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(photos);
+    }
+
+    @GetMapping("/{id}/photos/{photoId}")
+    public ResponseEntity<byte[]> getPhoto(
+            @AuthenticationPrincipal UserResponse currentUser,
+            @PathVariable("id") Long itemId,
+            @PathVariable("photoId") Long photoId
+    ) {
+
+        ItemPhotoContent photo = photoQueryService.getPhoto(
+                currentUser.id(),
+                itemId,
+                photoId
+        );
+
+        return ResponseEntity.ok()
+                .contentType(
+                        MediaType.parseMediaType(
+                                photo.contentType()
+                        )
+                )
+                .contentLength(photo.size())
+                .cacheControl(CacheControl.noStore())
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "inline"
+                )
+                .header(
+                        "X-Content-Type-Options",
+                        "nosniff"
+                )
+                .body(photo.content());
     }
 }
