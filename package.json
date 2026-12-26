@@ -1,0 +1,17 @@
+{
+  "name": "bulteslim-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BulTeslim frontend test altyapısı",
+  "scripts": {
+    "test": "node --test src/test/js/*.test.js",
+    "test:validation": "node --test src/test/js/validation.test.js",
+    "test:session": "node --test src/test/js/session.test.js",
+    "test:api": "node --test src/test/js/api.test.js",
+    "test:coverage": "node --experimental-test-coverage --test src/test/js/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}

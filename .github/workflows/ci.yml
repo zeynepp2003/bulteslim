@@ -20,6 +20,19 @@ jobs:
       - name: Kaynak kodu al
         uses: actions/checkout@v7
 
+      - name: Node.js ortamını hazırla
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.19.5'
+
+      - name: Node.js ve npm sürümlerini kontrol et
+        run: |
+          node --version
+          npm --version
+
+      - name: Frontend birim testleri ve kod kapsamı
+        run: npm run test:coverage
+
       - name: Java 17 ortamını hazırla
         uses: actions/setup-java@v6
         with:

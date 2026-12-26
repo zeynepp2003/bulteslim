@@ -1,0 +1,232 @@
+.auth-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    background: var(--white);
+}
+
+.auth-visual {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(36px, 5vw, 80px);
+    color: var(--white);
+    background:
+        linear-gradient(
+            145deg,
+            rgba(0, 36, 72, 0.96),
+            rgba(0, 79, 130, 0.86)
+        ),
+        var(--primary);
+}
+
+.auth-visual::before,
+.auth-visual::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.auth-visual::before {
+    width: 580px;
+    height: 580px;
+    top: -270px;
+    right: -230px;
+    border: 80px solid rgba(255, 255, 255, 0.04);
+}
+
+.auth-visual::after {
+    width: 420px;
+    height: 420px;
+    bottom: -230px;
+    left: -180px;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    z-index: 1;
+}
+
+.brand-icon {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: var(--accent);
+    color: var(--primary-dark);
+}
+
+.brand-name {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.brand-name span {
+    color: var(--accent);
+}
+
+.brand-subtitle {
+    font-size: 12px;
+    color: #d4e7f7;
+    letter-spacing: 0.6px;
+}
+
+.auth-intro {
+    position: relative;
+    z-index: 1;
+    max-width: 520px;
+    margin: 65px 0;
+}
+
+.auth-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.19);
+    font-size: 13px;
+    margin-bottom: 24px;
+}
+
+.auth-tag::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+}
+
+.auth-intro h1 {
+    font-size: clamp(36px, 4vw, 58px);
+    letter-spacing: -1.7px;
+    font-weight: 800;
+    margin-bottom: 24px;
+}
+
+.auth-intro h1 span {
+    color: var(--accent);
+}
+
+.auth-intro p {
+    color: #dbeaf7;
+    font-size: 17px;
+    line-height: 1.8;
+    max-width: 440px;
+}
+
+.auth-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-top: 34px;
+}
+
+.auth-feature {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #edf5fc;
+    font-size: 14px;
+}
+
+.auth-feature span {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.auth-footer {
+    position: relative;
+    z-index: 1;
+    color: #c8ddef;
+    font-size: 13px;
+}
+
+.auth-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+    background: var(--white);
+}
+
+.auth-box {
+    width: 100%;
+    max-width: 420px;
+}
+
+.auth-heading {
+    margin-bottom: 32px;
+}
+
+.auth-heading::before {
+    content: "";
+    display: block;
+    width: 42px;
+    height: 5px;
+    border-radius: 10px;
+    background: var(--accent);
+    margin-bottom: 20px;
+}
+
+.auth-heading h2 {
+    font-size: 32px;
+    font-weight: 750;
+    color: var(--primary);
+    letter-spacing: -0.8px;
+    margin-bottom: 10px;
+}
+
+.auth-heading p {
+    color: var(--text-secondary);
+    font-size: 15px;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.auth-form .btn-primary {
+    margin-top: 6px;
+    min-height: 54px;
+}
+
+.auth-switch {
+    margin-top: 28px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.auth-switch a {
+    font-weight: 700;
+    margin-left: 4px;
+}
+
+.auth-note {
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.name-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}

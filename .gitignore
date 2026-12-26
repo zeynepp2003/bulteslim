@@ -57,3 +57,7 @@ test-reports/
 /prompts/
 ### Uploaded Photos ###
 /uploads/
+### Frontend ###
+node_modules/
+coverage/
+npm-debug.log*

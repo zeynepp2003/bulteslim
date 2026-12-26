@@ -50,6 +50,18 @@ public class SecurityConfig {
                                 "/api/auth/register",
                                 "/api/auth/login"
                         ).permitAll()
+                                                .requestMatchers(
+                                HttpMethod.GET,
+                                "/",
+                                "/index.html",
+                                "/login.html",
+                                "/register.html",
+                                "/css/**",
+                                "/js/**",
+                                "/images/**",
+                                "/icons/**",
+                                "/favicon.ico"
+                        ).permitAll()
 
                         .requestMatchers(
                                 HttpMethod.GET,
