@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.bulteslim.exception.EmailAlreadyExistsException;
+import com.bulteslim.exception.InvalidCredentialsException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
@@ -62,6 +63,19 @@ public class GlobalExceptionHandler {
                 HttpStatus.CONFLICT,
                 "EMAIL_ALREADY_EXISTS",
                 "Bu e-posta adresi zaten kayıtlı.",
+                request,
+                Map.of()
+        );
+    }
+   @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidCredentials(
+            HttpServletRequest request
+    ) {
+
+        return buildResponse(
+                HttpStatus.UNAUTHORIZED,
+                "INVALID_CREDENTIALS",
+                "E-posta adresi veya parola hatalı.",
                 request,
                 Map.of()
         );

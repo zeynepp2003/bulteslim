@@ -21,9 +21,14 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf
                         .ignoringRequestMatchers(request ->
                                 "POST".equals(request.getMethod())
-                                        && "/api/auth/register".equals(
+                                        && (
+                                        "/api/auth/register".equals(
                                                 request.getRequestURI()
                                         )
+                                        || "/api/auth/login".equals(
+                                                request.getRequestURI()
+                                        )
+                                )
                         )
                 )
 
@@ -36,7 +41,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/auth/register"
+                                "/api/auth/register",
+                                "/api/auth/login"
                         ).permitAll()
 
                         .requestMatchers(

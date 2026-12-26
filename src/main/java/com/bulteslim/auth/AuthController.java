@@ -17,9 +17,14 @@ import jakarta.validation.Valid;
 public class AuthController {
 
     private final AuthService authService;
+    private final LoginService loginService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(
+            AuthService authService,
+            LoginService loginService
+    ) {
         this.authService = authService;
+        this.loginService = loginService;
     }
 
     @PostMapping(
@@ -35,5 +40,18 @@ public class AuthController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+    @PostMapping(
+            value = "/login",
+            consumes = MediaType.APPLICATION_JSON_VALUE
+    )
+    public ResponseEntity<TokenResponse> login(
+            @Valid @RequestBody LoginRequest request
+    ) {
+
+        TokenResponse response = loginService.login(request);
+
+        return ResponseEntity.ok(response);
     }
 }
