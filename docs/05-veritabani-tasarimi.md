@@ -906,15 +906,19 @@ Planlanan migration dosyaları aşağıda belirtilmiştir.
 
 - V1__create_users.sql
 - V2__create_categories_and_locations.sql
+- V2_1__create_revoked_tokens.sql
 - V3__create_items.sql
 - V4__create_claims.sql
 - V5__create_deliveries.sql
 - V6__create_audit_logs.sql
 - V7__create_item_photos.sql
 - V8__create_item_receipts.sql
-- V9__create_revoked_tokens.sql
 - V10__create_indexes.sql
 - V11__insert_categories_and_locations.sql
+
+Oturum sonlandırma işlevinin kimlik doğrulama
+modülüyle birlikte geliştirilebilmesi amacıyla
+revoked_tokens tablosu V2_1 ara sürümüne alınmıştır.
 
 Uygulanmış migration dosyaları değiştirilmeyecektir.
 
