@@ -19,6 +19,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import com.bulteslim.exception.EmailAlreadyExistsException;
 import com.bulteslim.exception.InvalidCredentialsException;
 import com.bulteslim.exception.InvalidCurrentPasswordException;
+import com.bulteslim.exception.InvalidItemException;
 import com.bulteslim.exception.StaleUserVersionException;
 import com.bulteslim.exception.UserNotFoundException;
 
@@ -227,6 +228,20 @@ public class GlobalExceptionHandler {
                         exception.getParameterName(),
                         "Bu parametre zorunludur."
                 )
+        );
+    }
+        @ExceptionHandler(InvalidItemException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidItem(
+            InvalidItemException exception,
+            HttpServletRequest request
+    ) {
+
+        return buildResponse(
+                HttpStatus.BAD_REQUEST,
+                "INVALID_ITEM",
+                exception.getMessage(),
+                request,
+                Map.of()
         );
     }
     private ResponseEntity<ApiErrorResponse> buildResponse(

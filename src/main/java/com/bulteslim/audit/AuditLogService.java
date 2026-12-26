@@ -102,4 +102,25 @@ public class AuditLogService {
 
         auditLogRepository.save(log);
     }
+        public void logItemCreation(
+            @NotNull @Positive Long actorId,
+            @NotNull @Positive Long itemId,
+            @NotNull String itemType
+    ) {
+
+        AuditLog log = new AuditLog(
+                actorId,
+                AuditAction.ITEM_CREATED,
+                "ITEM",
+                itemId,
+                null,
+                Map.of(
+                        "itemType", itemType,
+                        "status", "ACTIVE"
+                ),
+                "Eşya ilanı oluşturuldu."
+        );
+
+        auditLogRepository.save(log);
+    }
 }
