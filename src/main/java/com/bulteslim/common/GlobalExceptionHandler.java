@@ -17,7 +17,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
+import com.bulteslim.exception.ClaimNotFoundException;
+import com.bulteslim.exception.DuplicateClaimException;
 import com.bulteslim.exception.EmailAlreadyExistsException;
+import com.bulteslim.exception.InvalidClaimStateException;
 import com.bulteslim.exception.InvalidCredentialsException;
 import com.bulteslim.exception.InvalidCurrentPasswordException;
 import com.bulteslim.exception.InvalidItemException;
@@ -334,6 +337,50 @@ public class GlobalExceptionHandler {
         return buildResponse(
                 HttpStatus.NOT_FOUND,
                 "ITEM_PHOTO_NOT_FOUND",
+                exception.getMessage(),
+                request,
+                Map.of()
+        );
+    }
+        @ExceptionHandler(ClaimNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleClaimNotFound(
+            ClaimNotFoundException exception,
+            HttpServletRequest request
+    ) {
+
+        return buildResponse(
+                HttpStatus.NOT_FOUND,
+                "CLAIM_NOT_FOUND",
+                exception.getMessage(),
+                request,
+                Map.of()
+        );
+    }
+
+    @ExceptionHandler(DuplicateClaimException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateClaim(
+            DuplicateClaimException exception,
+            HttpServletRequest request
+    ) {
+
+        return buildResponse(
+                HttpStatus.CONFLICT,
+                "DUPLICATE_CLAIM",
+                exception.getMessage(),
+                request,
+                Map.of()
+        );
+    }
+
+    @ExceptionHandler(InvalidClaimStateException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidClaimState(
+            InvalidClaimStateException exception,
+            HttpServletRequest request
+    ) {
+
+        return buildResponse(
+                HttpStatus.CONFLICT,
+                "INVALID_CLAIM_STATE",
                 exception.getMessage(),
                 request,
                 Map.of()

@@ -99,6 +99,30 @@ public class SecurityConfig {
                                 HttpMethod.POST,
                                 "/api/items/*/receive"
                         ).hasRole("STAFF")
+                                                .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/items/*/claims"
+                        ).hasRole("STUDENT")
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/claims/my"
+                        ).hasRole("STUDENT")
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/claims"
+                        ).hasRole("STAFF")
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/claims/*"
+                        ).hasAnyRole("STUDENT", "STAFF")
+
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/claims/*/cancel"
+                        ).hasRole("STUDENT")
 
                         .anyRequest().authenticated()
                 )

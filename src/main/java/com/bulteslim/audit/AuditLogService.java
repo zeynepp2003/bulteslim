@@ -218,4 +218,47 @@ public class AuditLogService {
 
         auditLogRepository.save(log);
     }
+        public void logClaimCreation(
+            @NotNull @Positive Long actorId,
+            @NotNull @Positive Long claimId,
+            @NotNull @Positive Long itemId
+    ) {
+
+        AuditLog log = new AuditLog(
+                actorId,
+                AuditAction.CLAIM_CREATED,
+                "CLAIM",
+                claimId,
+                null,
+                Map.of(
+                        "itemId", itemId,
+                        "status", "PENDING"
+                ),
+                "Teslim talebi oluşturuldu."
+        );
+
+        auditLogRepository.save(log);
+    }
+
+    public void logClaimCancellation(
+            @NotNull @Positive Long actorId,
+            @NotNull @Positive Long claimId
+    ) {
+
+        AuditLog log = new AuditLog(
+                actorId,
+                AuditAction.CLAIM_CANCELLED,
+                "CLAIM",
+                claimId,
+                Map.of(
+                        "status", "PENDING"
+                ),
+                Map.of(
+                        "status", "CANCELLED"
+                ),
+                "Teslim talebi öğrenci tarafından iptal edildi."
+        );
+
+        auditLogRepository.save(log);
+    }
 }
