@@ -3,6 +3,8 @@ package com.bulteslim.user;
 import java.time.Instant;
 import java.util.Locale;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -13,7 +15,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
-
 @Entity
 @Table(name = "users")
 public class AppUser {
@@ -131,5 +132,14 @@ public class AppUser {
 
     public void deactivate() {
         this.active = false;
+    }
+        public boolean matchesPassword(
+            String rawPassword,
+            PasswordEncoder passwordEncoder
+    ) {
+        return passwordEncoder.matches(
+                rawPassword,
+                passwordHash
+        );
     }
 }
