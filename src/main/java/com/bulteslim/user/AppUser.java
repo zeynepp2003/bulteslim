@@ -17,6 +17,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 @Entity
 @Table(name = "users")
 @DynamicUpdate
@@ -41,6 +42,10 @@ public class AppUser {
 
     @Column(name = "password_version")
     private UUID passwordVersion;
+
+    @Version
+    @Column(name = "version", nullable = false)
+    private long version;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 20)
@@ -104,6 +109,9 @@ public class AppUser {
     }
     public UUID getPasswordVersion() {
         return passwordVersion;
+    }
+    public long getVersion() {
+        return version;
     }
 
     public Role getRole() {

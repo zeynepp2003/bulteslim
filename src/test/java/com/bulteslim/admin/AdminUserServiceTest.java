@@ -29,7 +29,6 @@ import org.springframework.security.access.AccessDeniedException;
 import com.bulteslim.user.AppUser;
 import com.bulteslim.user.Role;
 import com.bulteslim.user.UserRepository;
-import com.bulteslim.user.UserResponse;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Yönetici kullanıcı listeleme birim testleri")
@@ -133,7 +132,7 @@ class AdminUserServiceTest {
         UserPageResponse result =
                 adminUserService.listUsers(ADMIN_ID, 0, 20);
 
-        UserResponse response = result.content().get(1);
+        AdminUserResponse response = result.content().get(1);
 
         assertThat(response.firstName()).isEqualTo("Ayşe");
         assertThat(response.lastName()).isEqualTo("Yılmaz");
@@ -153,7 +152,7 @@ class AdminUserServiceTest {
                 adminUserService.listUsers(ADMIN_ID, 0, 20);
 
         assertThat(result.content())
-                .extracting(UserResponse::role)
+                .extracting(AdminUserResponse::role)
                 .containsExactly(
                         Role.ADMIN,
                         Role.STUDENT,

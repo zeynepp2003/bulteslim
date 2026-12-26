@@ -60,6 +60,7 @@ hesap bilgilerini saklamaktadır.
 - id (BIGINT, PRIMARY KEY, IDENTITY)
 - first_name (VARCHAR(50), NOT NULL)
 - last_name (VARCHAR(50), NOT NULL)
+- version (BIGINT, NOT NULL, DEFAULT 0)
 - email (VARCHAR(150), NOT NULL, UNIQUE)
 - password_hash (VARCHAR(255), NOT NULL)
 - role (VARCHAR(20), NOT NULL)
@@ -909,6 +910,7 @@ Planlanan migration dosyaları aşağıda belirtilmiştir.
 - V2_1__create_revoked_tokens.sql
 - V2_2__add_password_version.sql
 - V2_3__create_audit_logs.sql
+- V2_4__add_user_version.sql
 - V3__create_items.sql
 - V4__create_claims.sql
 - V5__create_deliveries.sql
@@ -941,6 +943,15 @@ actor_id alanı NULL olarak tutulacaktır.
 Kullanıcı tarafından gerçekleştirilen işlemlerde
 işlemi gerçekleştiren kullanıcının kimliği
 kaydedilecektir.
+Kullanıcı kayıtlarında eş zamanlı güncellemeler
+nedeniyle oluşabilecek veri kayıplarını önlemek
+amacıyla V2_4 ara sürümünde version alanı
+eklenmiştir.
+
+JPA @Version anotasyonu kullanılarak optimistic
+locking uygulanacaktır. Güncel olmayan kayıtlar
+üzerinden gerçekleştirilen yönetici güncelleme
+işlemleri reddedilecektir.
 
 Uygulanmış migration dosyaları değiştirilmeyecektir.
 

@@ -11,7 +11,6 @@ import org.springframework.validation.annotation.Validated;
 import com.bulteslim.user.AppUser;
 import com.bulteslim.user.Role;
 import com.bulteslim.user.UserRepository;
-import com.bulteslim.user.UserResponse;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -56,8 +55,8 @@ public class AdminUserService {
                 pageRequest
         );
 
-        Page<UserResponse> responses = users.map(
-                UserResponse::from
+        Page<AdminUserResponse> responses = users.map(
+                AdminUserResponse::from
         );
 
         return UserPageResponse.from(responses);

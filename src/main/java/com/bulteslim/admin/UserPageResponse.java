@@ -4,11 +4,10 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 
-import com.bulteslim.user.UserResponse;
 
 public record UserPageResponse(
 
-        List<UserResponse> content,
+        List<AdminUserResponse> content,
         int page,
         int size,
         long totalElements,
@@ -23,7 +22,7 @@ public record UserPageResponse(
     }
 
     public static UserPageResponse from(
-            Page<UserResponse> users
+            Page<AdminUserResponse> users
     ) {
 
         return new UserPageResponse(

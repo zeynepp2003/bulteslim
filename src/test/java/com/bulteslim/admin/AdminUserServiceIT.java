@@ -20,7 +20,6 @@ import com.bulteslim.TestcontainersConfiguration;
 import com.bulteslim.user.AppUser;
 import com.bulteslim.user.Role;
 import com.bulteslim.user.UserRepository;
-import com.bulteslim.user.UserResponse;
 
 import jakarta.persistence.EntityManager;
 import jakarta.validation.ConstraintViolationException;
@@ -139,7 +138,7 @@ class AdminUserServiceIT {
         UserPageResponse result = listUsers(0, 20);
 
         assertThat(result.content())
-                .extracting(UserResponse::role)
+                .extracting(AdminUserResponse::role)
                 .containsExactlyInAnyOrder(
                         Role.ADMIN,
                         Role.STUDENT,
@@ -153,7 +152,7 @@ class AdminUserServiceIT {
 
         UserPageResponse result = listUsers(0, 20);
 
-        UserResponse response = result.content()
+        AdminUserResponse response = result.content()
                 .stream()
                 .filter(item -> item.id().equals(student.getId()))
                 .findFirst()
@@ -174,7 +173,7 @@ class AdminUserServiceIT {
         UserPageResponse result = listUsers(0, 20);
 
         assertThat(result.content())
-                .extracting(UserResponse::id)
+                .extracting(AdminUserResponse::id)
                 .containsExactly(
                         admin.getId(),
                         student.getId(),
@@ -193,7 +192,7 @@ class AdminUserServiceIT {
 
         UserPageResponse result = listUsers(0, 20);
 
-        UserResponse inactiveUser = result.content()
+        AdminUserResponse inactiveUser = result.content()
                 .stream()
                 .filter(item -> item.id().equals(student.getId()))
                 .findFirst()
@@ -369,7 +368,7 @@ class AdminUserServiceIT {
         assertThat(result.totalPages()).isEqualTo(2);
 
         assertThat(result.content())
-                .extracting(UserResponse::id)
+                .extracting(AdminUserResponse::id)
                 .containsExactly(
                         admin.getId(),
                         student.getId()
@@ -471,12 +470,12 @@ class AdminUserServiceIT {
 
         List<Long> firstIds = firstPage.content()
                 .stream()
-                .map(UserResponse::id)
+                .map(AdminUserResponse::id)
                 .toList();
 
         List<Long> secondIds = secondPage.content()
                 .stream()
-                .map(UserResponse::id)
+                .map(AdminUserResponse::id)
                 .toList();
 
         assertThat(firstIds)
