@@ -98,14 +98,57 @@
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
+<build>
+    <plugins>
 
-	<build>
-		<plugins>
-			<plugin>
-				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-maven-plugin</artifactId>
-			</plugin>
-		</plugins>
-	</build>
+        <plugin>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-maven-plugin</artifactId>
+        </plugin>
+
+        <!-- Birim testleri -->
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+
+            <configuration>
+                <includes>
+                    <include>**/*Test.java</include>
+                    <include>**/*Tests.java</include>
+                </includes>
+
+                <excludes>
+                    <exclude>**/*IT.java</exclude>
+                    <exclude>**/BulteslimApplicationTests.java</exclude>
+                </excludes>
+            </configuration>
+        </plugin>
+
+        <!-- Entegrasyon testleri -->
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-failsafe-plugin</artifactId>
+
+            <configuration>
+                <includes>
+                    <include>**/*IT.java</include>
+                    <include>**/BulteslimApplicationTests.java</include>
+                </includes>
+
+                <failIfNoTests>true</failIfNoTests>
+            </configuration>
+
+            <executions>
+                <execution>
+                    <goals>
+                        <goal>integration-test</goal>
+                        <goal>verify</goal>
+                    </goals>
+                </execution>
+            </executions>
+        </plugin>
+
+    </plugins>
+</build>
 
 </project>
