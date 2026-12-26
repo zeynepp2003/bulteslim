@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import com.bulteslim.audit.AuditLogService;
 import com.bulteslim.exception.EmailAlreadyExistsException;
 import com.bulteslim.user.AppUser;
 import com.bulteslim.user.UserRepository;
@@ -20,14 +21,19 @@ import jakarta.validation.constraints.NotNull;
 public class AuthService {
 
     private final UserRepository userRepository;
+
     private final PasswordEncoder passwordEncoder;
+
+    private final AuditLogService auditLogService;
 
     public AuthService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            AuditLogService auditLogService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.auditLogService = auditLogService;
     }
 
     @Transactional
@@ -49,10 +55,10 @@ public class AuthService {
                 passwordHash
         );
 
-        try {
-            AppUser savedUser = userRepository.saveAndFlush(user);
+        AppUser savedUser;
 
-            return UserResponse.from(savedUser);
+        try {
+            savedUser = userRepository.saveAndFlush(user);
 
         } catch (DataIntegrityViolationException exception) {
 
@@ -62,6 +68,12 @@ public class AuthService {
 
             throw exception;
         }
+
+        auditLogService.logUserRegistration(
+                savedUser.getId()
+        );
+
+        return UserResponse.from(savedUser);
     }
 
     private boolean isDuplicateEmail(Throwable exception) {

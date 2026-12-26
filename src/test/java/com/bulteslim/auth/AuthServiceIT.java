@@ -11,9 +11,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.transaction.TestTransaction;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bulteslim.TestcontainersConfiguration;
+import com.bulteslim.audit.AuditAction;
+import com.bulteslim.audit.AuditLogRepository;
 import com.bulteslim.exception.EmailAlreadyExistsException;
 import com.bulteslim.user.AppUser;
 import com.bulteslim.user.Role;
@@ -40,6 +43,9 @@ class AuthServiceIT {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private AuditLogRepository auditLogRepository;
 
     @Autowired
     private EntityManager entityManager;
@@ -334,5 +340,338 @@ class AuthServiceIT {
 
         assertThat(userRepository.existsByEmail(request.email()))
                 .isFalse();
+    }
+        @Test
+    @DisplayName("BR-90 Başarılı kayıt denetim kaydı oluşturmalı")
+    void shouldCreateRegistrationAuditLog() {
+
+        long before = auditLogRepository.count();
+
+        authService.register(createRequest());
+
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(auditLogRepository.count())
+                .isEqualTo(before + 1);
+    }
+
+    @Test
+    @DisplayName("Kayıt işlemi USER_REGISTERED olarak saklanmalı")
+    void shouldCreateCorrectAuditAction() {
+
+        long before = auditLogRepository.countByAction(
+                AuditAction.USER_REGISTERED
+        );
+
+        authService.register(createRequest());
+
+        entityManager.flush();
+
+        long after = auditLogRepository.countByAction(
+                AuditAction.USER_REGISTERED
+        );
+
+        assertThat(after).isEqualTo(before + 1);
+    }
+
+    @Test
+    @DisplayName("FR-82 Denetim kaydı doğru kullanıcıya bağlanmalı")
+    void shouldLinkAuditLogToRegisteredUser() {
+
+        UserResponse response =
+                authService.register(createRequest());
+
+        entityManager.flush();
+
+        long count = auditLogRepository
+                .countByEntityTypeAndEntityId(
+                        "USER",
+                        response.id()
+                );
+
+        assertThat(count).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Kayıt işleminde aktör kimliği doğru saklanmalı")
+    void shouldStoreCorrectRegistrationActor() {
+
+        UserResponse response =
+                authService.register(createRequest());
+
+        entityManager.flush();
+
+        Long actorId = jdbcTemplate.queryForObject(
+                """
+                SELECT actor_id
+                FROM audit_logs
+                WHERE action = 'USER_REGISTERED'
+                AND entity_type = 'USER'
+                AND entity_id = ?
+                """,
+                Long.class,
+                response.id()
+        );
+
+        assertThat(actorId).isEqualTo(response.id());
+    }
+
+    @Test
+    @DisplayName("Kayıt işleminde eski JSON değeri boş olmalı")
+    void shouldStoreNullOldAuditValue() {
+
+        UserResponse response =
+                authService.register(createRequest());
+
+        entityManager.flush();
+
+        Boolean oldValueIsNull = jdbcTemplate.queryForObject(
+                """
+                SELECT old_value IS NULL
+                FROM audit_logs
+                WHERE action = 'USER_REGISTERED'
+                AND entity_type = 'USER'
+                AND entity_id = ?
+                """,
+                Boolean.class,
+                response.id()
+        );
+
+        assertThat(oldValueIsNull).isTrue();
+    }
+
+    @Test
+    @DisplayName("Kayıt işleminde varsayılan rol doğru saklanmalı")
+    void shouldStoreStudentRoleInAuditLog() {
+
+        UserResponse response =
+                authService.register(createRequest());
+
+        entityManager.flush();
+
+        String role = jdbcTemplate.queryForObject(
+                """
+                SELECT new_value ->> 'role'
+                FROM audit_logs
+                WHERE action = 'USER_REGISTERED'
+                AND entity_type = 'USER'
+                AND entity_id = ?
+                """,
+                String.class,
+                response.id()
+        );
+
+        assertThat(role).isEqualTo("STUDENT");
+    }
+
+    @Test
+    @DisplayName("Kayıt işleminde aktiflik bilgisi saklanmalı")
+    void shouldStoreActiveStatusInAuditLog() {
+
+        UserResponse response =
+                authService.register(createRequest());
+
+        entityManager.flush();
+
+        String active = jdbcTemplate.queryForObject(
+                """
+                SELECT new_value ->> 'active'
+                FROM audit_logs
+                WHERE action = 'USER_REGISTERED'
+                AND entity_type = 'USER'
+                AND entity_id = ?
+                """,
+                String.class,
+                response.id()
+        );
+
+        assertThat(active).isEqualTo("true");
+    }
+
+    @Test
+    @DisplayName("Kayıt denetiminde işlem zamanı oluşturulmalı")
+    void shouldGenerateRegistrationAuditTimestamp() {
+
+        UserResponse response =
+                authService.register(createRequest());
+
+        entityManager.flush();
+
+        Boolean hasTimestamp = jdbcTemplate.queryForObject(
+                """
+                SELECT created_at IS NOT NULL
+                FROM audit_logs
+                WHERE action = 'USER_REGISTERED'
+                AND entity_type = 'USER'
+                AND entity_id = ?
+                """,
+                Boolean.class,
+                response.id()
+        );
+
+        assertThat(hasTimestamp).isTrue();
+    }
+
+    @Test
+    @DisplayName("BR-92 Hassas bilgiler denetim kaydına yazılmamalı")
+    void shouldNotStoreSensitiveRegistrationData() {
+
+        UserResponse response =
+                authService.register(createRequest());
+
+        entityManager.flush();
+
+        String hash = getStoredPasswordHash(response.id());
+
+        String auditData = jdbcTemplate.queryForObject(
+                """
+                SELECT
+                    COALESCE(old_value::text, '') ||
+                    COALESCE(new_value::text, '') ||
+                    COALESCE(description, '')
+                FROM audit_logs
+                WHERE action = 'USER_REGISTERED'
+                AND entity_type = 'USER'
+                AND entity_id = ?
+                """,
+                String.class,
+                response.id()
+        );
+
+        assertThat(auditData)
+                .doesNotContain("Test1234")
+                .doesNotContain(hash)
+                .doesNotContain("student@example.com")
+                .doesNotContain("password")
+                .doesNotContain("passwordHash")
+                .doesNotContain("accessToken")
+                .doesNotContain("passwordVersion");
+    }
+
+    @Test
+    @DisplayName("Mükerrer kayıt yeni denetim kaydı oluşturmamalı")
+    void shouldNotAuditDuplicateRegistration() {
+
+        authService.register(createRequest());
+
+        entityManager.flush();
+
+        long before = auditLogRepository.count();
+
+        assertThrows(
+                EmailAlreadyExistsException.class,
+                () -> authService.register(createRequest())
+        );
+
+        assertThat(auditLogRepository.count())
+                .isEqualTo(before);
+    }
+
+    @Test
+    @DisplayName("Geçersiz e-posta denetim kaydı oluşturmamalı")
+    void shouldNotAuditInvalidEmail() {
+
+        long before = auditLogRepository.count();
+
+        RegisterRequest invalid = new RegisterRequest(
+                "Ayşe",
+                "Yılmaz",
+                "invalid-email",
+                "Test1234"
+        );
+
+        assertThrows(
+                ConstraintViolationException.class,
+                () -> authService.register(invalid)
+        );
+
+        assertThat(auditLogRepository.count())
+                .isEqualTo(before);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "12345678",
+            "abcdefgh",
+            "ABCDEFGH",
+            "Test123",
+            "test1234"
+    })
+    @DisplayName("Geçersiz parola denetim kaydı oluşturmamalı")
+    void shouldNotAuditInvalidPassword(String password) {
+
+        long before = auditLogRepository.count();
+
+        RegisterRequest invalid = new RegisterRequest(
+                "Ayşe",
+                "Yılmaz",
+                "invalidpassword@example.com",
+                password
+        );
+
+        assertThrows(
+                ConstraintViolationException.class,
+                () -> authService.register(invalid)
+        );
+
+        assertThat(auditLogRepository.count())
+                .isEqualTo(before);
+    }
+
+    @Test
+    @DisplayName("Farklı kullanıcı kayıtları ayrı denetim kaydı oluşturmalı")
+    void shouldCreateSeparateRegistrationLogs() {
+
+        UserResponse first =
+                authService.register(createRequest());
+
+        UserResponse second = authService.register(
+                new RegisterRequest(
+                        "Mehmet",
+                        "Kaya",
+                        "second@example.com",
+                        "Test1234"
+                )
+        );
+
+        entityManager.flush();
+
+        assertThat(
+                auditLogRepository.countByActorId(first.id())
+        ).isEqualTo(1);
+
+        assertThat(
+                auditLogRepository.countByActorId(second.id())
+        ).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Rollback kullanıcı ve denetim kaydını geri almalı")
+    void shouldRollbackRegistrationAndAuditTogether() {
+
+        UserResponse response =
+                authService.register(createRequest());
+
+        entityManager.flush();
+
+        Long userId = response.id();
+
+        assertThat(userRepository.existsById(userId))
+                .isTrue();
+
+        assertThat(
+                auditLogRepository.countByActorId(userId)
+        ).isEqualTo(1);
+
+        TestTransaction.flagForRollback();
+        TestTransaction.end();
+
+        assertThat(userRepository.existsById(userId))
+                .isFalse();
+
+        assertThat(
+                auditLogRepository.countByActorId(userId)
+        ).isZero();
     }
 }

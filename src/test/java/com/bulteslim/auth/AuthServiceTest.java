@@ -1,6 +1,7 @@
 package com.bulteslim.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import org.hibernate.exception.ConstraintViolationException;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,6 +12,7 @@ import org.mockito.ArgumentCaptor;
 import static org.mockito.ArgumentMatchers.any;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -20,7 +22,9 @@ import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.util.ReflectionTestUtils;
 
+import com.bulteslim.audit.AuditLogService;
 import com.bulteslim.exception.EmailAlreadyExistsException;
 import com.bulteslim.user.AppUser;
 import com.bulteslim.user.Role;
@@ -36,6 +40,9 @@ class AuthServiceTest {
 
     @Mock
     private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private AuditLogService auditLogService;
 
     @InjectMocks
     private AuthService authService;
@@ -62,9 +69,19 @@ class AuthServiceTest {
                 .thenReturn("encoded-password");
 
         when(userRepository.saveAndFlush(any(AppUser.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-    }
+                .thenAnswer(invocation -> {
 
+                    AppUser savedUser = invocation.getArgument(0);
+
+                    ReflectionTestUtils.setField(
+                            savedUser,
+                            "id",
+                            1L
+                    );
+
+                    return savedUser;
+                });
+    }
     @Test
     @DisplayName("FR-01 Geçerli bilgilerle kayıt oluşturulmalı")
     void shouldRegisterUserSuccessfully() {
@@ -262,5 +279,61 @@ class AuthServiceTest {
         );
 
         assertThat(exception).isSameAs(databaseError);
+    }
+        @Test
+    @DisplayName("Başarılı kullanıcı kaydı denetim servisini çağırmalı")
+    void shouldLogSuccessfulRegistration() {
+
+        prepareSuccessfulRegistration();
+
+        authService.register(request);
+
+        verify(auditLogService)
+                .logUserRegistration(1L);
+    }
+
+    @Test
+    @DisplayName("Denetim servisine kaydedilen kullanıcı kimliği gönderilmeli")
+    void shouldPassSavedUserIdToAuditService() {
+
+        prepareSuccessfulRegistration();
+
+        UserResponse response = authService.register(request);
+
+        assertThat(response.id()).isEqualTo(1L);
+
+        verify(auditLogService)
+                .logUserRegistration(response.id());
+    }
+
+    @Test
+    @DisplayName("Mükerrer kayıtta denetim kaydı oluşturulmamalı")
+    void shouldNotLogDuplicateRegistration() {
+
+        when(userRepository.existsByEmail(request.email()))
+                .thenReturn(true);
+
+        assertThatThrownBy(
+                () -> authService.register(request)
+        ).isInstanceOf(EmailAlreadyExistsException.class);
+
+        verifyNoInteractions(auditLogService);
+    }
+
+    @Test
+    @DisplayName("Denetim servisi hatası gizlenmemeli")
+    void shouldPropagateAuditServiceFailure() {
+
+        prepareSuccessfulRegistration();
+
+        doThrow(new IllegalStateException("Audit error"))
+                .when(auditLogService)
+                .logUserRegistration(1L);
+
+        assertThatThrownBy(
+                () -> authService.register(request)
+        )
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Audit error");
     }
 }
