@@ -912,12 +912,13 @@ Planlanan migration dosyaları aşağıda belirtilmiştir.
 - V2_3__create_audit_logs.sql
 - V2_4__add_user_version.sql
 - V3__create_items.sql
+- V3_1__insert_categories_and_locations.sql
 - V4__create_claims.sql
 - V5__create_deliveries.sql
 - V7__create_item_photos.sql
 - V8__create_item_receipts.sql
 - V10__create_indexes.sql
-- V11__insert_categories_and_locations.sql
+
 
 Oturum sonlandırma işlevinin kimlik doğrulama
 modülüyle birlikte geliştirilebilmesi amacıyla
@@ -952,6 +953,16 @@ JPA @Version anotasyonu kullanılarak optimistic
 locking uygulanacaktır. Güncel olmayan kayıtlar
 üzerinden gerçekleştirilen yönetici güncelleme
 işlemleri reddedilecektir.
+
+İlan oluşturma, arama ve filtreleme işlemlerinde
+kullanılacak başlangıç kategori ve kampüs konum
+verilerinin sağlanması amacıyla planlanan V11
+migration dosyası V3_1 ara sürümüne alınmıştır.
+
+Başlangıç verileri mevcut kayıtların üzerine
+yazılmadan eklenecektir. Kategori ve konum
+isimlerinin benzersizliği veritabanı kısıtlamaları
+ile korunacaktır.
 
 Uygulanmış migration dosyaları değiştirilmeyecektir.
 

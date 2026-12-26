@@ -142,6 +142,7 @@ Migration dosyaları aşağıdaki dizinde tutulacaktır.
 - V1__create_users.sql
 - V2__create_categories_and_locations.sql
 - V3__create_items.sql
+- V3_1__insert_categories_and_locations.sql
 - V4__create_claims.sql
 - V5__create_deliveries.sql
 - V2_3__create_audit_logs.sql

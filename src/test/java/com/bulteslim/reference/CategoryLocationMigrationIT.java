@@ -29,9 +29,9 @@ class CategoryLocationMigrationIT {
     private JdbcTemplate jdbcTemplate;
 
     private enum ReferenceTable {
+        CATEGORY("categories", 100, "Test Elektronik"),
+        LOCATION("locations", 150, "Test Merkezi Kütüphane");
 
-        CATEGORY("categories", 100, "Elektronik"),
-        LOCATION("locations", 150, "Merkezi Kütüphane");
 
         private final String tableName;
         private final int maxNameLength;
