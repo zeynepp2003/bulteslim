@@ -61,14 +61,23 @@ public class TokenService {
                 expirationSeconds
         );
 
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(issuer)
-                .subject(user.getId().toString())
-                .issuedAt(issuedAt)
-                .expiresAt(expiresAt)
-                .id(UUID.randomUUID().toString())
-                .claim("role", user.getRole().name())
-                .build();
+                JwtClaimsSet.Builder claimsBuilder =
+                JwtClaimsSet.builder()
+                        .issuer(issuer)
+                        .subject(user.getId().toString())
+                        .issuedAt(issuedAt)
+                        .expiresAt(expiresAt)
+                        .id(UUID.randomUUID().toString())
+                        .claim("role", user.getRole().name());
+
+        if (user.getPasswordVersion() != null) {
+            claimsBuilder.claim(
+                    "pwdv",
+                    user.getPasswordVersion().toString()
+            );
+        }
+
+        JwtClaimsSet claims = claimsBuilder.build();
 
         JwsHeader header = JwsHeader
                 .with(MacAlgorithm.HS256)

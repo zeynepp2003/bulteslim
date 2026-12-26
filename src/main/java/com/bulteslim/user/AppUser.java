@@ -2,7 +2,9 @@ package com.bulteslim.user;
 
 import java.time.Instant;
 import java.util.Locale;
+import java.util.UUID;
 
+import org.hibernate.annotations.DynamicUpdate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import jakarta.persistence.Column;
@@ -17,6 +19,7 @@ import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 @Entity
 @Table(name = "users")
+@DynamicUpdate
 public class AppUser {
 
     @Id
@@ -35,6 +38,9 @@ public class AppUser {
 
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
+
+    @Column(name = "password_version")
+    private UUID passwordVersion;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 20)
@@ -96,6 +102,9 @@ public class AppUser {
     String getPasswordHash() {
         return passwordHash;
     }
+    public UUID getPasswordVersion() {
+        return passwordVersion;
+    }
 
     public Role getRole() {
         return role;
@@ -118,8 +127,9 @@ public class AppUser {
         this.lastName = lastName.strip();
     }
 
-    public void changePassword(String passwordHash) {
+        public void changePassword(String passwordHash) {
         this.passwordHash = passwordHash;
+        this.passwordVersion = UUID.randomUUID();
     }
 
     public void changeRole(Role role) {

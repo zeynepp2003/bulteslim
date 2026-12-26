@@ -2,6 +2,7 @@ package com.bulteslim.security;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
@@ -46,6 +47,17 @@ public class JwtUserAuthenticationConverter
                 .orElseThrow(this::invalidToken);
 
         if (!user.isActive()) {
+            throw invalidToken();
+        }
+                String passwordVersion =
+                user.getPasswordVersion() == null
+                        ? null
+                        : user.getPasswordVersion().toString();
+
+        if (!Objects.equals(
+                passwordVersion,
+                jwt.getClaims().get("pwdv")
+        )) {
             throw invalidToken();
         }
 

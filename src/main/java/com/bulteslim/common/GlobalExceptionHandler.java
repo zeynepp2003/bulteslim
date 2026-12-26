@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.bulteslim.exception.EmailAlreadyExistsException;
 import com.bulteslim.exception.InvalidCredentialsException;
+import com.bulteslim.exception.InvalidCurrentPasswordException;
+import com.bulteslim.exception.UserNotFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
@@ -21,7 +23,7 @@ import jakarta.validation.ConstraintViolationException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
+        @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidation(
             MethodArgumentNotValidException exception,
             HttpServletRequest request
@@ -37,6 +39,11 @@ public class GlobalExceptionHandler {
 
                     if ("passwordValid".equals(field)) {
                         field = "password";
+                    }
+
+                    if ("newPasswordValid".equals(field)
+                            || "passwordDifferent".equals(field)) {
+                        field = "newPassword";
                     }
 
                     fieldErrors.putIfAbsent(
@@ -118,6 +125,33 @@ public class GlobalExceptionHandler {
                 HttpStatus.UNSUPPORTED_MEDIA_TYPE,
                 "UNSUPPORTED_MEDIA_TYPE",
                 "Desteklenmeyen içerik türü.",
+                request,
+                Map.of()
+        );
+    }
+        @ExceptionHandler(InvalidCurrentPasswordException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidPassword(
+            HttpServletRequest request
+    ) {
+
+        return buildResponse(
+                HttpStatus.BAD_REQUEST,
+                "INVALID_CURRENT_PASSWORD",
+                "Mevcut parola hatalı.",
+                request,
+                Map.of()
+        );
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleUserNotFound(
+            HttpServletRequest request
+    ) {
+
+        return buildResponse(
+                HttpStatus.NOT_FOUND,
+                "USER_NOT_FOUND",
+                "Kullanıcı bulunamadı.",
                 request,
                 Map.of()
         );
