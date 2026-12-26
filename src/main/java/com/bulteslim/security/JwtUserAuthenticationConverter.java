@@ -21,10 +21,14 @@ public class JwtUserAuthenticationConverter
 
     private final UserRepository userRepository;
 
+    private final RevokedTokenRepository revokedTokenRepository;
+
     public JwtUserAuthenticationConverter(
-            UserRepository userRepository
+            UserRepository userRepository,
+            RevokedTokenRepository revokedTokenRepository
     ) {
         this.userRepository = userRepository;
+        this.revokedTokenRepository = revokedTokenRepository;
     }
 
     @Override
@@ -33,6 +37,10 @@ public class JwtUserAuthenticationConverter
         validateToken(jwt);
 
         Long userId = extractUserId(jwt);
+
+        if (revokedTokenRepository.existsByTokenId(jwt.getId())) {
+            throw invalidToken();
+        }
 
         AppUser user = userRepository.findById(userId)
                 .orElseThrow(this::invalidToken);
@@ -47,11 +55,21 @@ public class JwtUserAuthenticationConverter
                 new SimpleGrantedAuthority(authority)
         );
 
-        return UsernamePasswordAuthenticationToken.authenticated(
-                UserResponse.from(user),
-                null,
-                authorities
+        var authentication =
+                UsernamePasswordAuthenticationToken.authenticated(
+                        UserResponse.from(user),
+                        null,
+                        authorities
+                );
+
+        authentication.setDetails(
+                new TokenDetails(
+                        jwt.getId(),
+                        jwt.getExpiresAt()
+                )
         );
+
+        return authentication;
     }
 
     private void validateToken(Jwt jwt) {

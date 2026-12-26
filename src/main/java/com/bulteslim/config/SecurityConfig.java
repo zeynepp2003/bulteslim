@@ -21,7 +21,7 @@ public class SecurityConfig {
     ) throws Exception {
 
         http
-                .csrf(csrf -> csrf
+                                .csrf(csrf -> csrf
                         .ignoringRequestMatchers(request ->
                                 "POST".equals(request.getMethod())
                                         && (
@@ -29,6 +29,9 @@ public class SecurityConfig {
                                                 request.getRequestURI()
                                         )
                                         || "/api/auth/login".equals(
+                                                request.getRequestURI()
+                                        )
+                                        || "/api/auth/logout".equals(
                                                 request.getRequestURI()
                                         )
                                 )

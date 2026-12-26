@@ -38,6 +38,8 @@ class JwtUserAuthenticationConverterTest {
 
     @Mock
     private UserRepository userRepository;
+        @Mock
+    private RevokedTokenRepository revokedTokenRepository;
 
     private JwtUserAuthenticationConverter converter;
 
@@ -46,8 +48,9 @@ class JwtUserAuthenticationConverterTest {
     @BeforeEach
     void setUp() {
 
-        converter = new JwtUserAuthenticationConverter(
-                userRepository
+                converter = new JwtUserAuthenticationConverter(
+                userRepository,
+                revokedTokenRepository
         );
 
         user = new AppUser(
@@ -305,5 +308,43 @@ class JwtUserAuthenticationConverterTest {
         assertThatThrownBy(() -> converter.convert(validJwt()))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Database unavailable");
+    }
+        @Test
+    @DisplayName("İptal edilmiş JWT reddedilmeli")
+    void shouldRejectRevokedToken() {
+
+        when(revokedTokenRepository.existsByTokenId(TOKEN_ID))
+                .thenReturn(true);
+
+        assertThatThrownBy(() -> converter.convert(validJwt()))
+                .isInstanceOf(InvalidBearerTokenException.class);
+
+        verify(revokedTokenRepository).existsByTokenId(TOKEN_ID);
+
+        verifyNoInteractions(userRepository);
+    }
+
+    @Test
+    @DisplayName("Doğrulanmış token bilgileri korunmalı")
+    void shouldPreserveTokenDetails() {
+
+        Jwt jwt = validJwt();
+
+        when(userRepository.findById(USER_ID))
+                .thenReturn(Optional.of(user));
+
+        AbstractAuthenticationToken result =
+                converter.convert(jwt);
+
+        assertThat(result.getDetails())
+                .isInstanceOf(TokenDetails.class);
+
+        TokenDetails details =
+                (TokenDetails) result.getDetails();
+
+        assertThat(details.tokenId()).isEqualTo(TOKEN_ID);
+
+        assertThat(details.expiresAt())
+                .isEqualTo(jwt.getExpiresAt());
     }
 }
